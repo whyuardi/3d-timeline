@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { nyata } from './pbr.js';
+import { denahDi } from './kota.js';
 
 const jepit = THREE.MathUtils.clamp;
 const PETAK = 95;
@@ -63,10 +64,10 @@ export class Jogja {
     // Kotak terkecil yang membungkus denah
     let obb = null; for (let i = 0; i < n; i++) { const [a, b] = P[i], [e, f] = P[(i + 1) % n], l = Math.hypot(e - a, f - b) || 1, ux = (e - a) / l, uz = (f - b) / l; let p0 = 1e9, p1 = -1e9, q0 = 1e9, q1 = -1e9; for (const [x, z] of P) { const p = x * ux + z * uz, q = -x * uz + z * ux; p0 = Math.min(p0, p); p1 = Math.max(p1, p); q0 = Math.min(q0, q); q1 = Math.max(q1, q); } const L = (p1 - p0) * (q1 - q0); if (!obb || L < obb.L) obb = { L, ux, uz, p: (p0 + p1) / 2, q: (q0 + q1) / 2, a: (p1 - p0) / 2, b: (q1 - q0) / 2 }; }
     if (obb.b > obb.a) { const { ux, uz, p, q, a, b } = obb; Object.assign(obb, { ux: -uz, uz: ux, p: q, q: -p, a: b, b: a }); }
-    const ibadah = jenis === 2 || jenis === 7, mal = jenis === 3 && luas > 700, penuh = luas / obb.L, besar = luas > 330 && !ibadah && !mal, macam = besar && jenis === 0 && !lantaiPeta ? (this.namai?.some(t => Jogja.didalam(P, t.x, t.z)) ? 0.5 + A() * 0.5 : A()) : 0, lt = ibadah ? 1 : lantaiPeta || (mal ? 2 : macam > 0.7 ? 3 : macam ? 2 : jenis === 1 ? 4 : jenis === 5 ? 3 : besar ? (A() < 0.25 ? 2 : 1) : luas > 45 && A() < 0.24 ? 2 : 1), gudang = macam > 0 && macam < 0.38, tl = gudang ? 5.2 : ibadah ? Math.min(6.5, 3.6 + Math.sqrt(luas) * 0.09) : mal ? 4.6 : jenis === 1 ? 3.7 : 3.05, H = lt * tl + 0.1, sekolah = jenis === 1 && lt < 3 && penuh > 0.6;
+    const ibadah = jenis === 2 || jenis === 7, mal = jenis === 3 && luas > 700, penuh = luas / obb.L, besar = luas > 330 && !ibadah && !mal, macam = besar && jenis === 0 && !lantaiPeta ? (this.punyaNama?.has(P) ? 0.5 + A() * 0.5 : A()) : 0, lt = ibadah ? 1 : lantaiPeta || (mal ? 2 : macam > 0.7 ? 3 : macam ? 2 : jenis === 1 ? 4 : jenis === 5 ? 3 : besar ? (A() < 0.25 ? 2 : 1) : luas > 45 && A() < 0.24 ? 2 : 1), gudang = macam > 0 && macam < 0.38, tl = gudang ? 5.2 : ibadah ? Math.min(6.5, 3.6 + Math.sqrt(luas) * 0.09) : mal ? 4.6 : jenis === 1 ? 3.7 : 3.05, H = lt * tl + 0.1, sekolah = jenis === 1 && lt < 3 && penuh > 0.6;
     const PALET = ['#f1ead8', '#e9dcc0', '#dfe6dc', '#cfdde0', '#f3efe6', '#e6cfae', '#d9d3c4', '#ecd9c6', '#cdd8c4', '#e2c9b4', '#f5f2ea', '#c6d3d9'], dinding = new THREE.Color(sekolah ? ['#efe6cc', '#e8efe2', '#f0ead8', '#e3eaf0'][A() * 4 | 0] : jenis === 1 || jenis === 7 ? '#f2f0ea' : mal ? ['#eceae4', '#e6dccb', '#dfe3e6'][A() * 3 | 0] : jenis === 2 ? ['#f0f2ea', '#e4efe4', '#f3eedd'][A() * 3 | 0] : gudang ? ['#dcdcd6', '#c9d2d6', '#e6dfd0'][A() * 3 | 0] : A() < 0.07 ? ['#c9826a', '#7fa3a0', '#d9b25f'][A() * 3 | 0] : PALET[A() * PALET.length | 0]);
     const kaki = new THREE.Color(sekolah ? ['#3f7a5a', '#8a4a3a', '#3f6fa0', '#b58a3a'][A() * 4 | 0] : jenis === 2 ? '#3f7a5a' : mal ? '#5b5e63' : jenis === 1 ? '#4a4f59' : ['#8c877c', '#7a6a5c', '#a39a88', '#6f7378'][A() * 4 | 0]), kusen = new THREE.Color(jenis === 1 ? '#f4f3ee' : ['#7a4a2b', '#5a3520', '#e9e6dc', '#8a6a48', '#3f4a50'][A() * 5 | 0]);
-    const q9 = this.tambahPoligon(P, H + (ibadah ? Math.min(obb.b, 9) * 0.8 : 1)), nama = this.namai?.find(t => Jogja.didalam(P, t.x, t.z));
+    const q9 = this.tambahPoligon(P, H + (ibadah ? Math.min(obb.b, 9) * 0.8 : 1)), nama = this.punyaNama?.get(P);
     if (jenis === 4) return this.atapDatar(c, P, 3.2, kaki, false);
     // Dinding, kaki bangunan, dan bukaan
     let depan = -1, nilaiDepan = -1; const sisi = P.map(([a, b], i) => { const [e, f] = P[(i + 1) % n], l = Math.hypot(e - a, f - b), nx = (f - b) / (l || 1), nz = -(e - a) / (l || 1), mx = (a + e) / 2, mz = (b + f) / 2; let jl = 99; for (let d = 1; d < 13; d += 1) { const k = this.kode(mx + nx * d, mz + nz * d); if (k === 2 && d > 1) break; if (k === 1 || k === 5) { jl = d; break; } } const buka = this.kode(mx + nx * 1.3, mz + nz * 1.3) !== 2, v = !buka || l < 2.2 ? -1 : (jl < 99 ? 30 - jl * 2 : 0) + l; if (v > nilaiDepan) { nilaiDepan = v; depan = i; } return { a, b, e, f, l, nx, nz, mx, mz, jl, buka }; });
@@ -79,7 +80,7 @@ export class Jogja {
       if (!s.buka || l < 1.7) return; const r = Math.atan2(nx, nz), tx = (e - a) / l, tz = (f - b) / l, taruh = (jn, d, y, sk = [1, 1, 1], w = kusen, k = 0.02) => this.benda(c, jn, a + tx * d + nx * k, y0 + y, b + tz * d + nz * k, r, sk, w);
       if (ibadah) { const m = Math.max(1, Math.floor(l / 3.2)); for (let q = 0; q < m; q++) { const d = l * (q + 0.5) / m; if (i === depan && q === (m >> 1)) taruh('pintuGanda', d, 0.06, [1.3, 1.25, 1]); else taruh('lengkung', d, 0.9, [1, (H - 1.6) / 3, 1], jenis === 2 ? new THREE.Color('#3f7a5a') : new THREE.Color('#8a6a48')); } return; }
       if (mal) { const m = Math.max(1, Math.round(l / 5)); if (i === depan || s.jl < 14) for (let k = 0; k < lt; k++) for (let q = 0; q < m; q++) if (k === 0 || (q + k) % 3) taruh('etalase', l * (q + 0.5) / m, k * tl + 0.4, [l / m / 5, k ? 0.8 : 1, 1]); return; }
-      const jarak = gudang ? 6 : jenis === 1 ? 2.9 : 2.7, m = Math.max(1, Math.floor(l / jarak)), kios = i === depan && !gudang && jenis !== 1 && luas > 28 && s.jl < 8 && l > 3.4 && A() < 0.2, buntu = i !== depan && A() < 0.22;
+      const jarak = gudang ? 6 : jenis === 1 ? 2.9 : 2.7, m = Math.max(1, Math.floor(l / jarak)), kios = i === depan && !nama && !gudang && jenis !== 1 && luas > 28 && s.jl < 8 && l > 3.4 && A() < 0.2, buntu = i !== depan && A() < 0.22;
       for (let k = 0; k < lt; k++) for (let q = 0; q < m; q++) { const d = l * (q + 0.5) / m, pintu = k === 0 && i === depan && q === (m >> 1); if (kios && k === 0) continue; const G = this.acak2; if (pintu && !gudang) { taruh(l / m > 2.2 && G() < 0.45 ? 'pintuGanda' : 'pintu', d, 0.06); taruh('angin', d, 2.52); if (G() < 0.7) taruh('meteran', d + 0.95, 1.55, [1, 1, 1], null); continue; } if (pintu) { taruh('rolling', d, 0.05, [1.3, 1.35, 1]); continue; } if (buntu && jenis !== 1) continue; if (gudang) taruh('jendela', d, k * tl + 3.7, [1.6, 0.6, 1]); else if (jenis === 5) taruh('jendela', d, k * tl + 1.9, [1.7, 0.7, 1]); else taruh('jendela', d, k * tl + (jenis === 1 ? 2 : 1.62), jenis === 1 ? [1.55, 1.35, 1] : [l / m < 2 ? 0.7 : 0.95 + ((q * 7 + i) % 3) * 0.12, 1, 1]); if (jenis === 0 && !gudang) { const sk = [l / m < 2 ? 0.7 : 0.95 + ((q * 7 + i) % 3) * 0.12, 1, 1]; if (k === 0 && teralis) taruh('teralis', d, 1.62, sk, teralis); if (teralis || k) taruh('angin', d, k * tl + 2.47, [sk[0], 1, 1]); } }
       if (kios) { const lebar = Math.min(l * 0.8, 4.6); taruh('rolling', l / 2, 0.05, [lebar / 2.6, 1, 1]); this.layarKamera([[l / 2 - lebar / 2 - 0.2, 0], [l / 2 + lebar / 2 + 0.2, 0], [l / 2 + lebar / 2 + 0.2, 1.5], [l / 2 - lebar / 2 - 0.2, 1.5]].map(([d, k]) => [a + tx * d + nx * k, b + tz * d + nz * k]), 2, 3.2); taruh('kanopi', l / 2, 2.55, [lebar / 2.6, 1, 1], new THREE.Color(['#1f5fa8', '#c2352b', '#1f7a55', '#d08a1c', '#8a3f6c', '#d9601f'][A() * 6 | 0])); this.papan(c, a + tx * l / 2 + nx * 0.14, y0 + 2.86, b + tz * l / 2 + nz * 0.14, tx, tz, nx, nz, Math.min(lebar, 3.4), A() * 14 | 0); }
       if (i !== depan && A() < 0.16 && jenis !== 2) taruh('ac', l * (0.25 + A() * 0.5), (lt - 1) * tl + 2.35, [1, 1, 1], null, 0.02);
@@ -138,7 +139,7 @@ export class Jogja {
   }
   // Papan nama gedung yang dipilih, ditulis dari nama di peta
   namaGedung(c, s, H, teks, jenis, mal) {
-    const l = Math.min(s.l * 0.72, mal ? 24 : 12, Math.max(4, (teks?.length ?? 10) * (mal ? 1.7 : 0.66))), t = Math.min(mal ? 2.8 : 1.35, l / 4.5), y = this.DASAR + (jenis === 2 || jenis === 7 ? Math.min(H - 0.75, 3.6) : jenis === 1 || mal ? H + 0.15 : Math.max(2.75, H - 0.45)), r = Math.atan2(s.nx, s.nz); if (s.l < 2.5 || !teks) return;
+    const l = Math.min(s.l * 0.72, mal ? 24 : 12, Math.max(4, (teks?.length ?? 10) * (mal ? 1.7 : 0.66))), t = Math.min(mal ? 2.8 : 1.35, l / 4.5), y = this.DASAR + (jenis === 2 || jenis === 7 ? Math.max(2.5, Math.min(H - t - 0.55, 3.4)) : jenis === 1 || mal ? H + 0.15 : Math.max(2.3, H - t - 0.4)), r = Math.atan2(s.nx, s.nz); if (s.l < 2.5 || !teks) return;
     (this.nama ??= []).push({ teks: teks.toUpperCase(), l, t, x: s.mx + s.nx * 0.32, y: y + t / 2, z: s.mz + s.nz * 0.32, r, gelap: jenis === 3 });
   }
   atapIbadah(c, o, H, jenis, luas, penuh, P, w, s, cx, cz) {
@@ -265,7 +266,7 @@ export class Jogja {
       if (j < 0.2) for (let q = 0; q < 2 + G() * 4; q++) this.pisangH.push([x + (G() - 0.5) * 3, z + (G() - 0.5) * 3]); else if (j < 0.26) this.kelapa.push([x, z, 0.85 + G() * 0.4, G() * 6.28]); else for (let q = 0; q < 2 + G() * 4; q++) this.semakH.push([x + (G() - 0.5) * 5, this.DASAR, z + (G() - 0.5) * 5, 0.35 + G() * 0.7]); }
   }
   bangun(tambahan) {
-    this.parkir = []; this.batang = {}; this.bulat = [];
+    this.parkir = []; this.batang = {}; this.bulat = []; this.punyaNama = new Map(); for (const t of this.namai ?? []) { const q = denahDi(this.data.bangunan, t.x, t.z); if (q && q.j !== 9) this.punyaNama.set(q.p, t); }
     const sudah = this.poligon.length; for (const b of this.data.bangunan) this.poligon.push({ p: b.p, tinggi: 0 }); this.topeng(tambahan); this.tanah(); this.poligon.length = sudah; // denah dulu untuk topeng, lalu didaftarkan satu per satu
     for (const b of this.data.bangunan) this.bangunan(b); this.permukaan(); this.tiang(); this.kebunKosong(); this.selesai();
   }

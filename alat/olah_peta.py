@@ -151,7 +151,7 @@ def jenis_bangunan(t, L):
         except ValueError: n = 0
     n = min(n, 25); fungsi = t.get('amenity') or t.get('tourism') or t.get('office') or ''
     if re.search(r'\b(mall|supermarket|hypermart|transmart|superindo|plaza|pakuwon)\b', nama, re.I) and L > 500 and b != 'roof': return 3, n or 2
-    if b == 'church' or t.get('religion') in ('christian', 'catholic'): return 7, n
+    if b == 'church' or (t.get('amenity') == 'place_of_worship' and t.get('religion') in ('christian', 'catholic')): return 7, n
     if b == 'mosque' or (fungsi == 'place_of_worship' and t.get('religion', 'muslim') == 'muslim'): return 2, n
     if b == 'roof': return 4, 1
     if b == 'parking' or 'Parkir' in nama: return 5, n
@@ -206,9 +206,17 @@ def main(sumber, tujuan):
                 if D < r and D - (abs(luas(P)) ** 0.5 * BESAR if luasnya else 0) < n: n = D - (abs(luas(P)) ** 0.5 * BESAR if luasnya else 0); o = k
         if o is not None: wakil[tanda(t)] = o; terap(o, t)
     # Ikon dan SPBU: letak, arah muka, dan ukuran
-    ikon, buang, alih = [], [], []
+    ikon, buang, alih, tindih = [], [], [], set()
+    def sampel(x, z, t, l, d, rapat=20):  # titik-titik rapat di atas lahan persegi
+        s, c = math.sin(t), math.cos(t); A, C = max(2, round(l / rapat)), max(2, round(d / rapat)); return [(x + u * c + v * s, z - u * s + v * c) for i in range(A + 1) for j in range(C + 1) for u, v in [(-l / 2 + l * i / A, -d / 2 + d * j / C)]]
+    def bertindih(S):  # bangunan yang denahnya terkena, dengan jumlah titik yang kena
+        o = collections.Counter()
+        for x, z in S:
+            for k in sel[int(x // 500), int(z // 500)]:
+                if dalam(B.b[k][0], x, z): o[k] += 1
+        return o
     def tambah_ikon(id, x, z, t, l, d, h, ket, pola, lain=()):
-        ikon.append([id, round(x), round(z), round(t, 4), round(l), round(d), round(h * 10), ket]); buang.append(persegi(x, z, t, l + 20, d + 20)); buang.extend([(a, c), (b, c), (b, e), (a, e)] for a, b, c, e in ([v * 10 for v in q] for q in lain)); alih.append((pola, x / 10, z / 10))
+        tindih.update(bertindih(sampel(x, z, t, l, d))); ikon.append([id, round(x), round(z), round(t, 4), round(l), round(d), round(h * 10), ket]); buang.append(persegi(x, z, t, l + 20, d + 20)); buang.extend([(a, c), (b, c), (b, e), (a, e)] for a, b, c, e in ([v * 10 for v in q] for q in lain)); alih.append((pola, x / 10, z / 10))
     for id, pola, denah, (fx, fz), h, ket, lain in IKON:
         if isinstance(denah, tuple) and len(denah) == 4: x, z, l, d = (v * 10 for v in denah); tambah_ikon(id, x, z, math.atan2(fx, fz), l, d, h, ket, pola, lain); continue
         P = next(P for P, t in B.b if (t.get('name') == denah if isinstance(denah, str) else dalam(P, denah[0] * 10, denah[1] * 10))); x, z, a, b, r, _ = kotak(P); v = max(((math.cos(r + i * math.pi / 2), math.sin(r + i * math.pi / 2), i) for i in range(4)), key=lambda q: q[0] * fx + q[1] * fz); l, d = (b, a) if v[2] % 2 == 0 else (a, b)
@@ -217,7 +225,11 @@ def main(sumber, tujuan):
         tambah_ikon(id, x, z, math.atan2(v[0], v[1]), l * 2, d * 2, h, ket, pola, lain)
     pompa = [(tengah(P), P, t) for P, t in B.b if t.get('amenity') == 'fuel'] + [(tengah(P), P, t) for P, t, _ in B.lahan if t.get('amenity') == 'fuel'] + [(q, None, t) for q, t in B.p if t.get('amenity') == 'fuel']; sudah = []
     for (x, z), P, t in pompa:
-        if re.search(r'pertamini|eceran', t.get('name', ''), re.I) or any(math.hypot(x - a, z - b) < 700 for a, b in sudah): continue
+        if re.search(r'pertamini|eceran', t.get('name', ''), re.I): continue
+        kembar = next((v for v in sudah if math.hypot(x - v[0], z - v[1]) < 700), None)
+        if kembar:
+            if t.get('name'): alih.append((re.escape(t['name']) + '$', kembar[2] / 10, kembar[3] / 10))
+            continue
         o = None
         for Q, tj in B.j:
             c = JALAN[tj['highway']]
@@ -227,9 +239,19 @@ def main(sumber, tujuan):
                 L = (e - a) ** 2 + (f - b) ** 2 or 1; g = min(1, max(0, ((x - a) * (e - a) + (z - b) * (f - b)) / L)); jx, jz = a + (e - a) * g, b + (f - b) * g; D = math.hypot(x - jx, z - jz); n = D + c * 40
                 if o is None or n < o[0]: o = (n, jx, jz, D, a, b, e, f, [7.4, 8, 5, 5.8, 4.8, 4.6][c])
         if o is None: continue
-        sudah.append((x, z)); _, jx, jz, D, a, b, e, f, lj = o; q = math.hypot(e - a, f - b); nx, nz = -(f - b) / q, (e - a) / q
+        asal = x, z; _, jx, jz, D, a, b, e, f, lj = o; q = math.hypot(e - a, f - b); nx, nz = -(f - b) / q, (e - a) / q
         if nx * (x - jx) + nz * (z - jz) < 0: nx, nz = -nx, -nz
-        l, d = (340, 290); pusat_ = lj * 5 + 25 + d / 2; x, z = jx + nx * pusat_, jz + nz * pusat_; nomor = re.search(r'\d\d\.\d{3}\.\d\d', t.get('name', '')); tambah_ikon('spbu', x, z, math.atan2(-nx, -nz), l, d, 6.6, 'SPBU ' + nomor[0] if nomor else 'SPBU', re.escape(t['name']) + '$' if t.get('name') else None)
+        l, d = (340, 290); pusat_ = lj * 5 + 25 + d / 2; x, z = jx + nx * pusat_, jz + nz * pusat_
+        # Geser sepanjang jalan sampai lahannya paling sedikit mengenai bangunan dan jalan lain
+        dekat = [(p, q_, [7.4, 8, 5, 5.8, 4.8, 4.6, 2.8, 3.2][JALAN[tj['highway']]] * 5) for Q, tj in B.j if JALAN[tj['highway']] < 7 for p, q_ in zip(Q, Q[1:]) if min(p[0], q_[0]) - 700 < x < max(p[0], q_[0]) + 700 and min(p[1], q_[1]) - 700 < z < max(p[1], q_[1]) + 700]
+        def nilai(g):
+            S = sampel(x + (e - a) / q * g, z + (f - b) / q * g, math.atan2(-nx, -nz), l, d, 30); n = sum(bertindih(S).values()) + abs(g) * 0.12
+            for (a0, b0), (a1, b1), w in dekat:
+                L = (a1 - a0) ** 2 + (b1 - b0) ** 2 or 1
+                for u, v in S:
+                    h = min(1, max(0, ((u - a0) * (a1 - a0) + (v - b0) * (b1 - b0)) / L)); n += 2 * (math.hypot(u - a0 - (a1 - a0) * h, v - b0 - (b1 - b0) * h) < w)
+            return n
+        g = min(range(-240, 241, 30), key=nilai); x, z = x + (e - a) / q * g, z + (f - b) / q * g; sudah.append((*asal, x, z)); nomor = re.search(r'\d\d\.\d{3}\.\d\d', t.get('name', '')); tambah_ikon('spbu', x, z, math.atan2(-nx, -nz), l, d, 6.6, 'SPBU ' + nomor[0] if nomor else 'SPBU', re.escape(t['name']) + '$' if t.get('name') else None)
     diganti0 = diganti; kisi = collections.defaultdict(list)
     for P in buang:
         for i in range(min(p[0] for p in P) // 1000, max(p[0] for p in P) // 1000 + 1):
@@ -243,7 +265,7 @@ def main(sumber, tujuan):
         if abs(A) < 6: continue
         if A < 0: P = P[::-1]
         cx, cz = sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P)
-        if diganti(cx, cz): dibuang += 1; continue
+        if k in tindih or diganti(cx, cz): dibuang += 1; continue
         A = abs(A); j, n = jenis_bangunan(t, A); K = kotak(P)
         if K is None: continue
         rinci[int(cx // RINCI), int(cz // RINCI)]['b'].append([j, n, *selisih(P)]); x, z, a, b, r, LK = K; q = (int(x // KASAR), int(z // KASAR)); pusat[k] = (cx, cz)
@@ -278,6 +300,7 @@ def main(sumber, tujuan):
         if q: x, z = q[1] * 10, q[2] * 10; bobot = 3
         if not re.search(r'[A-Za-z]{2}', nama) or re.fullmatch(r'(park|taman|playground|warung|masjid|mushola|toko|hotel|parkir)', nama, re.I): return  # terlalu umum untuk dicari
         if not q and tanda(t) in wakil: x, z = titik_dalam(B.b[wakil[tanda(t)]][0])
+        if g == 'SPBU' and not q: return  # pompa eceran, bukan SPBU
         if not g or PRIBADI.search(nama) or not 2 < len(nama) < 60: return
         kunci = nama.lower()
         if any(math.hypot(x - a, z - b) < 2500 for a, b in ada.get(kunci, [])): return
@@ -302,7 +325,8 @@ def main(sumber, tujuan):
     for (i, j), d in biner.items(): open(os.path.join(tujuan, f'k_{i}_{j}.bin'), 'wb').write(d)
     X = [p[0] for p in pusat.values()]; Z = [p[1] for p in pusat.values()]
     utama.update(ikon=ikon, batas=[min(X), max(X), min(Z), max(Z)], r=sorted(map(list, rinci)), k=sorted(map(list, kasar)), sumber='(c) OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright')
-    for i, (pola, x, z) in zip(ikon, alih):
+    for i in ikon:
+        x, z = i[1] / 10, i[2] / 10; pola = i[0]
         if i[0] != 'spbu' and not any(math.hypot(t[2] - x, t[3] - z) < 3 for t in tempat): tempat.append([{'vredeburg': 'Benteng Vredeburg'}.get(i[0]) or sys.exit('Belum ada nama untuk ikon ' + pola), 'Bersejarah', round(x), round(z), 3])
     tulis('utama.json', utama); tulis('tempat.json', sorted(tempat, key=lambda v: -v[4]))
     print(len(ikon), 'ikon,', len(pusat), 'bangunan,', dibuang, 'diganti model,', len(B.j), 'jalan,', len(tempat), 'tempat,', len(rinci), 'petak rinci,', len(kasar), 'petak kasar')

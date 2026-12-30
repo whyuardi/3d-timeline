@@ -3,6 +3,9 @@ export const RINCI = 500, KASAR = 2000;
 export const LEBAR = [7.4, 8, 5, 5.8, 4.8, 4.6, 2.8, 3.2, 1.6, 2.4, 8]; // per kelas jalan
 const jepit = (x, a, b) => Math.min(b, Math.max(a, x));
 export const buka = (a, i) => { const p = []; let x = 0, z = 0; for (; i < a.length; i += 2) { x += a[i]; z += a[i + 1]; p.push([x / 10, z / 10]); } return p; };
+export const luasDenah = p => { let s = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) s += p[j][0] * p[i][1] - p[i][0] * p[j][1]; return Math.abs(s) / 2; };
+// Denah yang dimaksud oleh sebuah titik: ikon didahulukan, lalu denah terkecil yang memuatnya
+export const denahDi = (l, x, z, denah = q => q.p, ikon = q => q.j === 9) => { let o = null; for (const q of l) { const p = denah(q); if (!didalam(p, x, z)) continue; const n = ikon(q) ? -1 : luasDenah(p); if (!o || n < o.n) o = { n, q }; } return o?.q ?? null; };
 export const didalam = (p, x, z) => { let d = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [a, b] = p[i], [c, e] = p[j]; if ((b > z) !== (e > z) && x < (c - a) * (z - b) / (e - b) + a) d = !d; } return d; };
 
 const ambil = async (f, jenis = 'json') => { for (let n = 0; ; n++) { try { const r = await fetch(f); if (!r.ok) throw new Error(f + ' ' + r.status); return await r[jenis](); } catch (e) { if (n > 1) throw e; await new Promise(r => setTimeout(r, 500 * (n + 1))); } } };
@@ -36,7 +39,7 @@ function rapikan(B) {
 export async function siapkanKota(tempat, { hp = false } = {}) {
   const X = tempat.map(t => t.x), Z = tempat.map(t => t.z), x0 = Math.min(...X), x1 = Math.max(...X), z0 = Math.min(...Z), z1 = Math.max(...Z), pusat = [Math.round((x0 + x1) / 2), Math.round((z0 + z1) / 2)], [CX, CZ] = pusat, rentang = Math.max(x1 - x0, z1 - z0), U = await utama();
   // Kawasan rinci di sekitar tiap tempat, lebih luas untuk gedung besar
-  const dasar = (hp ? 140 : 185) - (tempat.length > 4 ? 15 : 0), blokG = rapikan(await Promise.all(tempat.map(async t => { const d = (await rinciDi([t.x - 60, t.x + 60, t.z - 60, t.z + 60])).flatMap(q => q.b).find(b => didalam(b.p, t.x, t.z)); let r = 20; if (d) r = Math.max(...d.p.map(([a, b]) => Math.hypot(a - t.x, b - t.z))); r = dasar + jepit(r - 12, 0, 90); return [t.x - r, t.x + r, t.z - r, t.z + r].map(Math.round); })));
+  const dasar = (hp ? 140 : 185) - (tempat.length > 4 ? 15 : 0), blokG = rapikan(await Promise.all(tempat.map(async t => { const d = (await rinciDi([t.x - 60, t.x + 60, t.z - 60, t.z + 60])).flatMap(q => q.b); const d1 = denahDi(d, t.x, t.z); let r = 20; if (d1) r = Math.max(...d1.p.map(([a, b]) => Math.hypot(a - t.x, b - t.z))); r = dasar + jepit(r - 12, 0, 90); return [t.x - r, t.x + r, t.z - r, t.z + r].map(Math.round); })));
   const tepi = Math.max(hp ? 750 : 950, rentang * 0.4), B = U.batas, wilayahG = [Math.max(B[0], x0 - tepi), Math.min(B[1], x1 + tepi), Math.max(B[2], z0 - tepi), Math.min(B[3], z1 + tepi)], [rinci, kasar] = await Promise.all([Promise.all(blokG.map(rinciDi)), kasarDi(wilayahG)]);
   const G = ([x, z]) => [x - CX, z - CZ], K = ([a, b, c, d]) => [a - CX, b - CX, c - CZ, d - CZ], unik = f => { const m = new Map(); for (const k of kasar) for (const v of k[f]) if (!m.has(v.id)) m.set(v.id, v); return [...m.values()]; }, blok = blokG.map(K), wilayah = K(wilayahG), diBlok = (x, z) => blok.some(b => dalamK(b, x, z));
   const jalan = unik('j').map(j => ({ ...j, l: LEBAR[j.k], p: j.p.map(G) })), air = unik('a').map(a => ({ ...a, p: a.p.map(G) })), lahan = unik('l').map(l => ({ ...l, p: l.p.map(G) })), tengah = p => [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length];
