@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Jejak</title>
+<meta name="claude:search" content="Pembuat video perjalanan hidup dalam dunia 3D. Pilih beberapa bangunan di peta sekitar kampus UTY di Sleman, Yogyakarta, lihat pratinjaunya, ketuk tulisan untuk mengubahnya, lalu simpan sebagai video MP4 tegak untuk Story atau Reels. Tampilan senja keemasan dengan atap genteng merah. Nama lain: Jejak Wahyu, travel map video, life timeline.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#34110d">
+<link rel="preload" href="pj.woff2" as="font" type="font/woff2" crossorigin>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+@font-face{font-family:"Plus Jakarta Sans";src:url(pj.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{color-scheme:dark;--tinta:#34110d;--dalam:#230a08;--angkat:#4b1c15;--terang:#fff3e0;--redup:#e0bfa6;--kuning:#ff9a24;--garis:#6d3427;--at:env(safe-area-inset-top,0px);--ab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--tinta);color:var(--terang);font:500 16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,p{margin:0}h1,h2{letter-spacing:-.035em;line-height:1.05;font-weight:800;text-wrap:balance}
+button,input,a{font:inherit;color:inherit}[hidden]{display:none!important}
+button{cursor:pointer;border:0;background:none;padding:0;min-height:44px}
+:focus-visible{outline:3px solid var(--kuning);outline-offset:2px}
+.utama{background:var(--kuning);color:var(--tinta);font-weight:800;font-size:17px;border-radius:16px;padding:0 26px;min-height:54px;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;transition:transform .15s}
+.utama:active{transform:scale(.98)}.utama:disabled{background:var(--angkat);color:var(--redup);cursor:default}
+.kedua{background:var(--angkat);font-weight:700;border-radius:14px;padding:0 18px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.polos{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:var(--kuning);padding:0 6px}
+.bulat{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main>section{position:absolute;inset:0}
+input[type=text],input[type=search]{width:100%;height:50px;border-radius:14px;border:2px solid var(--garis);background:var(--dalam);padding:0 16px;font-size:16px;font-weight:600}
+input::placeholder{color:var(--redup);opacity:1;font-weight:500}input:focus{border-color:var(--kuning);outline:0}
+label.isian{display:block;font-size:14px;font-weight:700;color:var(--redup)}label.isian input{margin-top:6px;color:var(--terang)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+#buka video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#e8b27c}
+#buka .isi{position:absolute;left:0;right:0;bottom:0;padding:120px 22px calc(26px + var(--ab));background:linear-gradient(transparent,rgba(52,17,13,.9) 38%,var(--tinta))}
+#buka h1{font-size:clamp(38px,11vw,46px);max-width:9.5em}#buka .isi p{margin:14px 0 22px;max-width:34em}#buka .aksi{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+#buka .merek{z-index:1;position:absolute;top:calc(18px + var(--at));left:22px;font-weight:800;font-size:22px;letter-spacing:-.04em;color:var(--tinta)}
+#buka small{display:block;margin-top:18px;font-size:13px;color:var(--redup)}
+@media(max-width:899px){#buka .aksi .utama{flex:1 1 100%}}
+@media(min-width:900px){#buka{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6vw;padding:36px max(6vw,calc(50vw - 600px))}#buka video{position:static;grid-column:2;grid-row:1;width:auto;height:min(82vh,760px);aspect-ratio:9/16;border-radius:26px}#buka .isi{position:static;padding:0;background:none}#buka h1{font-size:clamp(48px,5.4vw,76px)}#buka .isi p{font-size:19px;margin:22px 0 30px}#buka .merek{color:var(--terang);top:34px;left:max(6vw,calc(50vw - 600px));font-size:26px}#buka small{font-size:14px;margin-top:30px}}
+</style>
+<section id="buka">
+  <div class="merek">Jejak</div>
+  <video id="hero" muted loop playsinline autoplay poster="contoh.jpg" src="contoh.mp4" aria-label="Contoh video: kamera terbang dari sebuah kos ke kampus, lalu ke kontrakan"></video>
+  <div class="isi">
+    <h1>Tempat-tempat dalam hidupmu, jadi satu video</h1>
+    <p>Pilih kos, kampus, atau warung langganan di peta. Dunia 3D dan gerak kameranya dibuat otomatis, pas untuk Story.</p>
+    <div class="aksi"><button class="utama" id="mulai">Buat jejakmu</button><button class="polos" id="lihatWahyu">Lihat Jejak Wahyu</button></div>
+    <small>Gratis dan tanpa akun. Sementara ini baru untuk daerah sekitar kampus UTY, Sleman.</small>
+  </div>
+</section>
+
+<style>
+#peta canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;background:#f0dcb4}#peta canvas:active{cursor:grabbing}
+.atas{position:absolute;top:calc(12px + var(--at));left:12px;right:12px;display:flex;gap:8px;z-index:3;pointer-events:none}.atas>*{pointer-events:auto}
+.atas .bulat{background:var(--tinta);width:50px;height:50px;border-radius:14px}
+.cari{flex:1;position:relative}.cari input{background:var(--tinta);border-color:var(--tinta)}
+#hasilCari{position:absolute;top:56px;left:0;right:0;background:var(--tinta);border-radius:14px;overflow:auto;max-height:46vh;list-style:none;margin:0;padding:6px}#hasilCari button{display:block;width:100%;text-align:left;padding:8px 12px;border-radius:10px;font-weight:700;line-height:1.3}#hasilCari button:hover{background:var(--angkat)}#hasilCari span{display:block;font-size:13px;font-weight:500;color:var(--redup)}#hasilCari li.kosong{padding:12px;color:var(--redup)}
+.zum{position:absolute;right:12px;top:calc(74px + var(--at));display:grid;gap:8px;z-index:2}.zum .bulat{background:var(--tinta);border-radius:14px}
+.lembar{position:absolute;left:0;right:0;bottom:0;background:var(--tinta);border-radius:24px 24px 0 0;padding:20px 18px calc(16px + var(--ab));z-index:4}
+.lembar h2{font-size:23px}.lembar .ket{color:var(--redup);margin-top:6px}
+#daftar{display:flex;gap:8px;overflow-x:auto;margin:14px -18px 0;padding:2px 18px;list-style:none;scrollbar-width:none}#daftar:empty{display:none}
+#daftar li{flex:none;display:flex;align-items:center;background:var(--angkat);border-radius:14px;padding-left:6px;font-weight:700;border:2px solid transparent}#daftar li.kini{border-color:var(--kuning)}
+#daftar .nm{display:flex;align-items:center;gap:8px;padding:0 2px}#daftar b{width:28px;height:28px;border-radius:50%;background:var(--terang);color:var(--tinta);display:grid;place-items:center;font-size:14px;font-weight:800}#daftar .x svg{width:16px;height:16px}
+#cepat{margin-top:12px}#cepat p{font-size:14px;font-weight:600;color:var(--redup)}#cepat div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#cepat button{border:2px solid var(--garis);border-radius:12px;padding:0 14px;font-weight:700}#cepat button[aria-pressed=true]{background:var(--terang);color:var(--tinta);border-color:var(--terang)}
+#peta .utama{width:100%;margin-top:16px}.osm{font-size:13px;color:var(--redup);margin-top:10px;text-align:center}.osm a{color:inherit}
+@media(min-width:900px){#peta canvas{width:calc(100% - 400px)}#peta .atas{right:auto;width:400px}#peta .zum{right:412px;top:auto;bottom:20px}#peta .lembar{left:auto;top:0;width:400px;border-radius:0;padding:36px 28px;display:flex;flex-direction:column}#peta .lembar h2{font-size:32px}#daftar{flex-direction:column;margin:22px 0 0;padding:0;overflow:auto}#daftar li{padding:4px 4px 4px 10px}#daftar .nm{flex:1;text-align:left}#peta .utama{margin-top:auto}}
+</style>
+<section id="peta" hidden>
+  <canvas id="kPeta" tabindex="0" role="application" aria-label="Peta. Geser dengan panah, perbesar dengan tambah dan kurang, pilih bangunan di tengah dengan Enter."></canvas>
+  <div class="atas"><button class="bulat" id="kePembuka" aria-label="Kembali ke awal"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cari"><input type="search" id="cari" placeholder="Cari tempat umum" autocomplete="off" aria-label="Cari tempat umum"><ul id="hasilCari" hidden></ul></div></div>
+  <div class="zum"><button class="bulat" id="zTambah" aria-label="Perbesar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="bulat" id="zKurang" aria-label="Perkecil"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
+  <div class="lembar">
+    <h2 id="jPeta">Ketuk bangunan yang punya cerita</h2><p class="ket" id="kPilih" aria-live="polite">Pilih 2 sampai 6, urut dari yang pertama kamu tempati.</p>
+    <ul id="daftar"></ul>
+    <div id="cepat" hidden><p>Ini tempat apa?</p><div></div></div>
+    <button class="utama" id="lanjut" disabled>Lihat videonya</button>
+    <p class="osm">Peta © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></p>
+  </div>
+</section>
+
+<style>
+#film{display:flex;flex-direction:column;background:var(--dalam)}
+.bar{display:flex;align-items:center;gap:6px;padding:calc(8px + var(--at)) 10px 8px;flex:none}.bar .judul{flex:1;text-align:center;font-weight:700;font-size:15px;color:var(--redup)}
+.bar button.t{padding:0 12px;font-weight:700}
+.panggung{flex:1;min-height:0;display:grid;place-items:center;padding:0 12px;container-type:size}
+#bingkai{position:relative;width:min(100cqw,56.25cqh);aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:linear-gradient(#e9c79a,#c98055 60%,#5b2a1c)}
+#kFilm{position:absolute;inset:0;width:100%;height:100%;display:block}#tekan{position:absolute;inset:0;width:100%;height:100%;border-radius:20px}
+#sunting{position:absolute;border-radius:14px;border:2px dashed rgba(255,154,36,.95)}#sunting i{position:absolute;right:8px;top:-25px;width:36px;height:36px;border-radius:12px;background:var(--kuning);color:var(--tinta);display:grid;place-items:center}#sunting svg{width:18px;height:18px}
+#muat{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;color:var(--tinta);background:linear-gradient(#f0d3a6,#dc9a63);font-weight:700}#muat .rel{width:170px;height:8px;border-radius:9px;background:rgba(52,17,13,.2);overflow:hidden}#muat .rel i{display:block;height:100%;width:4%;background:var(--tinta);border-radius:9px;transition:width .3s}
+.kendali{flex:none;padding:10px 16px calc(14px + var(--ab));max-width:560px;width:100%;margin:0 auto}
+.waktu{display:flex;align-items:center;gap:8px}.waktu input{flex:1;height:44px;accent-color:var(--kuning);margin:0}
+.baris{display:flex;gap:10px;margin-top:6px}.baris .utama{flex:1.5;padding:0 14px}.baris .kedua{flex:1;min-height:54px;border-radius:16px;padding:0 10px}
+#petunjuk{font-size:14px;color:var(--redup);text-align:center;margin-top:2px}
+</style>
+<section id="film" hidden>
+  <div class="bar"><button class="bulat" id="kePeta" aria-label="Kembali ke peta"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="judul" id="jFilm">Pratinjau</span><span class="bulat" aria-hidden="true"></span></div>
+  <div class="panggung"><div id="bingkai"><canvas id="kFilm" width="432" height="768"></canvas><button id="tekan" aria-label="Putar atau jeda"></button><button id="sunting" hidden aria-label="Ubah tulisan ini"><i><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></i></button><div id="muat"><span id="muatKet">Membangun kampungnya</span><div class="rel"><i id="muatRel"></i></div></div></div></div>
+  <div class="kendali" id="kendali">
+    <div class="waktu"><button class="bulat" id="putar" aria-label="Jeda"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><input type="range" id="geser" min="0" max="1000" value="0" aria-label="Posisi video"></div>
+    <p id="petunjuk">Ketuk tulisan di video untuk mengubahnya</p>
+    <div class="baris"><button class="kedua" id="lain">Ubah lainnya</button><button class="utama" id="buat">Buat video</button></div>
+  </div>
+  <div class="kendali" id="proses" hidden>
+    <h2 style="font-size:23px" id="prJudul">Membuat videomu</h2><p class="ket" id="prKet" aria-live="polite" style="color:var(--redup);margin-top:4px">Menghitung waktu…</p>
+    <div style="height:10px;border-radius:9px;background:var(--angkat);overflow:hidden;margin-top:14px"><i id="prRel" style="display:block;height:100%;width:0;background:var(--kuning);border-radius:9px"></i></div>
+    <div class="baris" style="margin-top:14px"><button class="kedua" id="prJeda">Jeda</button><button class="kedua" id="prBatal">Batalkan</button></div>
+  </div>
+</section>
+
+<style>
+#jadi{display:flex;flex-direction:column;background:var(--dalam)}#jadi video{width:min(100cqw,56.25cqh);aspect-ratio:9/16;border-radius:20px;background:#000;display:block}
+#jadi .kendali h2{font-size:26px}#jadi .kendali p{color:var(--redup);margin:6px 0 4px}
+</style>
+<section id="jadi" hidden>
+  <div class="bar"><button class="bulat" id="keFilm" aria-label="Kembali ke pratinjau"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="judul">Selesai</span><span class="bulat"></span></div>
+  <div class="panggung"><video id="hasil" playsinline loop controls></video></div>
+  <div class="kendali"><h2>Videomu jadi</h2><p id="hasilKet"></p><div class="baris"><button class="kedua" id="bagikan" hidden>Bagikan</button><button class="utama" id="unduh">Simpan video</button></div></div>
+</section>
+</main>
+
+<style>
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:min(86dvh,760px);background:var(--tinta);color:var(--terang);border-radius:24px 24px 0 0;overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:rgba(20,6,4,.55)}
+dialog .dalam{padding:22px 18px calc(20px + var(--ab));display:grid;gap:16px}dialog h2{font-size:24px}dialog .utama{width:100%}
+#dUbah::backdrop{background:none}
+.tt{background:var(--dalam);border-radius:18px;padding:10px 10px 10px 14px}.tt .kep{display:flex;align-items:center;gap:4px}.tt .kep strong{flex:1;font-size:17px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tt .kep .bulat:disabled{opacity:.3}
+.tt .kaki{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:15px;font-weight:600}.tt .kaki label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}.tt input[type=checkbox]{width:22px;height:22px;accent-color:var(--kuning);margin:0}.tt .foto{position:relative;color:var(--kuning)}.tt .foto input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.tt img{width:36px;height:36px;object-fit:cover;border-radius:8px}
+.pilah{border:0;padding:0;margin:0}.pilah legend{font-weight:800;padding:0;margin-bottom:8px}.pilah div{display:flex;gap:8px}.pilah label{flex:1;position:relative}.pilah input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.pilah span{display:grid;place-items:center;text-align:center;min-height:50px;border-radius:14px;border:2px solid var(--garis);font-weight:700;font-size:15px;line-height:1.2;padding:4px}.pilah input:checked+span{background:var(--terang);color:var(--tinta);border-color:var(--terang)}.pilah input:focus-visible+span{outline:3px solid var(--kuning);outline-offset:2px}
+.catat{font-size:14px;color:var(--redup)}
+#kabar{position:fixed;left:50%;top:calc(76px + var(--at));transform:translateX(-50%);background:var(--terang);color:var(--tinta);font-weight:700;padding:12px 18px;border-radius:14px;z-index:9;width:max-content;max-width:calc(100vw - 32px);text-align:center}
+@media(min-width:700px){dialog{margin:auto;border-radius:24px}}
+</style>
+<dialog id="dUbah" aria-labelledby="dUbahJ"><form class="dalam" method="dialog"><h2 id="dUbahJ">Ubah tulisan</h2><label class="isian"><span id="l1"></span><input type="text" id="i1" autocomplete="off" enterkeyhint="done"></label><label class="isian"><span id="l2"></span><input type="text" id="i2" autocomplete="off" enterkeyhint="done"></label><button class="utama">Selesai</button></form></dialog>
+<dialog id="dLain" aria-labelledby="dLainJ"><div class="dalam"><h2 id="dLainJ">Ubah lainnya</h2><div id="susunan" style="display:grid;gap:10px"></div><p class="catat">Rumah, kos, dan kontrakan otomatis disamarkan: titiknya di peta akhir digeser ke jalan sekitar 45–95 meter dari sana. Bentuk rumahnya tetap terlihat.</p>
+  <fieldset class="pilah"><legend>Suasana</legend><div><label><input type="radio" name="suasana" value="sore"><span>Sore</span></label><label><input type="radio" name="suasana" value="soremalam"><span>Sore ke malam</span></label><label><input type="radio" name="suasana" value="malam"><span>Malam</span></label></div></fieldset>
+  <fieldset class="pilah"><legend>Ukuran video</legend><div><label><input type="radio" name="ukuran" value="720"><span>720p, lebih cepat</span></label><label><input type="radio" name="ukuran" value="1080"><span>1080p, lebih tajam</span></label></div></fieldset>
+  <button class="utama" id="lainTutup">Selesai</button></div></dialog>
+<div id="kabar" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+JEJAK
+
+Kode aplikasi (app.js, peta.js, jalur.js, film.js, suasana.js, tulis.js, video.js, dunia.js, jogja.js, alam.js, efek.js, pbr.js, hiasan.js, motor.js, orang.js, karakter.js): Ardhiansyah Wahyu Setyadi, 2026.
+
+Data peta (jogja.json, tempat.json): (c) OpenStreetMap contributors, Open Database License (ODbL) 1.0.
+https://www.openstreetmap.org/copyright
+Turunan data ini tetap berlisensi ODbL. Tulisan "Peta (c) OpenStreetMap contributors" di web dan di akhir video tidak boleh dihapus.
+
+three.js 0.170.0: MIT, https://github.com/mrdoob/three.js
+mp4-muxer 5.2.2 (mp4-muxer.js): MIT, (c) Vanilagy, https://github.com/Vanilagy/mp4-muxer
+Plus Jakarta Sans (pj.woff2): SIL Open Font License 1.1, Tokotype
+Karakter "Jejak Wahyu" (kar/tokoh.json): data MakeHuman (CC0), disusun dengan Ara 3D Gen. Sebagian animasi dari mocap.cs.cmu.edu, dibuat dengan dana NSF EIA-0196217.
+Foto aspal, rumput, dan tanah: Poly Haven (CC0)
+Bentuk pohon, foto daun, dan kulit kayu: EZ-Tree, dengan lisensi berikut.
+
+MIT License
+
+Copyright (c) 2024 Daniel Greenheck
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---- mp4-muxer ----
+
+MIT License
+
+Copyright (c) 2022 Vanilagy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
