@@ -6,7 +6,7 @@ const kecil = document.createElement('canvas'); kecil.width = 16; kecil.height =
 export class Tulisan {
   constructor() { this.kotak = []; }
   // Warna tulisan dipilih dari terang gelapnya gambar di belakangnya, sekali per tulisan
-  warna(g, T, y, h, k) { if (T.w === undefined || T.uji) { const s = g.canvas.width / 1080; kk.drawImage(g.canvas, KIRI * s, y * s, 760 * s, h * s, 0, 0, 16, 8); const d = kk.getImageData(0, 0, 16, 8).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 128; T.w = n > 118 && !this.malam ? TINTA : TERANG; } return T.w; }
+  warna(g, T, y, h, k) { if (T.w === undefined || T.uji) { const s = g.canvas.width / 1080; kk.drawImage(g.canvas, KIRI * s, y * s, 760 * s, h * s, 0, 0, 16, 8); const d = kk.getImageData(0, 0, 16, 8).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 128; T.w = n > 180 && !this.malam ? TINTA : TERANG; } return T.w; }
   muat(g, teks, uk, tebal = 800, ls = -0.045, maks = 1080 - KIRI * 2) { do { g.font = `${tebal} ${uk}px ${F}`; g.letterSpacing = ls * uk + 'px'; if (g.measureText(teks).width <= maks) break; uk -= 3; } while (uk > 40); return uk; }
   pecah(g, teks, uk) { const u = this.muat(g, teks, uk); const kata = teks.split(' '); if (u > uk * 0.68 || kata.length < 2) return [[teks, u]]; let b = null; for (let i = 1; i < kata.length; i++) { const a = kata.slice(0, i).join(' '), c = kata.slice(i).join(' '), v = Math.min(this.muat(g, a, uk * 0.82), this.muat(g, c, uk * 0.82)); if (!b || v > b.v) b = { v, a, c }; } return [[b.a, b.v], [b.c, b.v]]; }
   baris(g, teks, x, y, uk, a, b, t, w, { tebal = 800, ls = -0.045, jeda = 0.026 } = {}) {

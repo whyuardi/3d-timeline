@@ -6,6 +6,12 @@
 <meta name="claude:search" content="Pembuat video perjalanan hidup dalam dunia 3D. Pilih beberapa bangunan di peta Jogja, dari Sleman sampai Bantul, lihat pratinjaunya, ketuk tulisan untuk mengubahnya, lalu simpan sebagai video MP4 tegak untuk Story atau Reels. Tampilan senja keemasan dengan atap genteng merah. Nama lain: Jejak Wahyu, travel map video, life timeline.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#34110d">
+<meta name="description" content="Pilih tempat di Jogja, langsung jadi video 3D tegak untuk Story. Gratis dan tanpa akun.">
+<meta property="og:title" content="Jejak: tempat-tempat dalam hidupmu, jadi satu video">
+<meta property="og:description" content="Pilih tempat di Jogja, langsung jadi video 3D tegak untuk Story. Gratis dan tanpa akun.">
+<meta property="og:image" content="https://jejak-3d.vercel.app/bagikan.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="pj.woff2" as="font" type="font/woff2" crossorigin>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <style>
@@ -37,7 +43,7 @@ label.isian{display:block;font-size:14px;font-weight:700;color:var(--redup)}labe
 #buka video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#e8b27c}
 #buka .isi{position:absolute;left:0;right:0;bottom:0;padding:120px 22px calc(26px + var(--ab));background:linear-gradient(transparent,rgba(52,17,13,.9) 38%,var(--tinta))}
 #buka h1{font-size:clamp(38px,11vw,46px);max-width:9.5em}#buka .isi p{margin:14px 0 22px;max-width:34em}#buka .aksi{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
-#buka .merek{z-index:1;position:absolute;top:calc(18px + var(--at));left:22px;font-weight:800;font-size:22px;letter-spacing:-.04em;color:var(--tinta)}
+#buka .merek{z-index:1;position:absolute;top:calc(18px + var(--at));left:22px;font-weight:800;font-size:22px;letter-spacing:-.04em;color:var(--terang);text-shadow:0 1px 14px rgba(20,6,4,.6)}
 #buka small{display:block;margin-top:18px;font-size:13px;color:var(--redup)}
 @media(max-width:899px){#buka .aksi .utama{flex:1 1 100%}}
 @media(min-width:900px){#buka{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6vw;padding:36px max(6vw,calc(50vw - 600px))}#buka video{position:static;grid-column:2;grid-row:1;width:auto;height:min(82vh,760px);aspect-ratio:9/16;border-radius:26px}#buka .isi{position:static;padding:0;background:none}#buka h1{font-size:clamp(48px,5.4vw,76px)}#buka .isi p{font-size:19px;margin:22px 0 30px}#buka .merek{color:var(--terang);top:34px;left:max(6vw,calc(50vw - 600px));font-size:26px}#buka small{font-size:14px;margin-top:30px}}
@@ -49,7 +55,7 @@ label.isian{display:block;font-size:14px;font-weight:700;color:var(--redup)}labe
     <h1>Tempat-tempat dalam hidupmu, jadi satu video</h1>
     <p>Pilih kos, kampus, atau warung langganan di peta. Dunia 3D dan gerak kameranya dibuat otomatis, pas untuk Story.</p>
     <div class="aksi"><button class="utama" id="mulai">Buat jejakmu</button><button class="polos" id="lihatWahyu">Lihat Jejak Wahyu</button></div>
-    <small>Gratis dan tanpa akun. Sementara ini baru untuk Kota Jogja dan sekitarnya.</small>
+    <small>Gratis, tanpa akun, tanpa pasang aplikasi. Sementara ini baru untuk Kota Jogja dan sekitarnya.</small>
   </div>
 </section>
 
@@ -65,16 +71,18 @@ label.isian{display:block;font-size:14px;font-weight:700;color:var(--redup)}labe
 #daftar{display:flex;gap:8px;overflow-x:auto;margin:14px -18px 0;padding:2px 18px;list-style:none;scrollbar-width:none}#daftar:empty{display:none}
 #daftar li{flex:none;display:flex;align-items:center;background:var(--angkat);border-radius:14px;padding-left:6px;font-weight:700;border:2px solid transparent}#daftar li.kini{border-color:var(--kuning)}
 #daftar .nm{display:flex;align-items:center;gap:8px;padding:0 2px}#daftar b{width:28px;height:28px;border-radius:50%;background:var(--terang);color:var(--tinta);display:grid;place-items:center;font-size:14px;font-weight:800}#daftar .x svg{width:16px;height:16px}
+#siapPakai{margin-top:14px}#siapPakai p{font-size:14px;font-weight:600;color:var(--redup)}#siapPakai div{display:flex;gap:8px;margin:8px -18px 0;padding:2px 18px;overflow-x:auto;scrollbar-width:none}#siapPakai button{flex:none;text-align:left;background:var(--angkat);border-radius:14px;padding:9px 16px 10px;font-weight:800;line-height:1.3}#siapPakai button span{display:block;font-size:13px;font-weight:500;color:var(--redup)}
 #cepat{margin-top:12px}#cepat p{font-size:14px;font-weight:600;color:var(--redup)}#cepat div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#cepat button{border:2px solid var(--garis);border-radius:12px;padding:0 14px;font-weight:700}#cepat button[aria-pressed=true]{background:var(--terang);color:var(--tinta);border-color:var(--terang)}
 #peta .utama{width:100%;margin-top:16px}.osm{font-size:13px;color:var(--redup);margin-top:10px;text-align:center}.osm a{color:inherit}
-@media(min-width:900px){#peta canvas{width:calc(100% - 400px)}#peta .atas{right:auto;width:400px}#peta .zum{right:412px;top:auto;bottom:20px}#peta .lembar{left:auto;top:0;width:400px;border-radius:0;padding:36px 28px;display:flex;flex-direction:column}#peta .lembar h2{font-size:32px}#daftar{flex-direction:column;margin:22px 0 0;padding:0;overflow:auto}#daftar li{padding:4px 4px 4px 10px}#daftar .nm{flex:1;text-align:left}#peta .utama{margin-top:auto}}
+@media(min-width:900px){#peta canvas{width:calc(100% - 400px)}#peta .atas{right:auto;width:400px}#peta .zum{right:412px;top:auto;bottom:20px}#peta .lembar{left:auto;top:0;width:400px;border-radius:0;padding:36px 28px;display:flex;flex-direction:column}#peta .lembar h2{font-size:32px}#siapPakai div{flex-direction:column;margin:10px 0 0;padding:0}#daftar{flex-direction:column;margin:22px 0 0;padding:0;overflow:auto}#daftar li{padding:4px 4px 4px 10px}#daftar .nm{flex:1;text-align:left}#peta .utama{margin-top:auto}}
 </style>
 <section id="peta" hidden>
   <canvas id="kPeta" tabindex="0" role="application" aria-label="Peta. Geser dengan panah, perbesar dengan tambah dan kurang, pilih bangunan di tengah dengan Enter."></canvas>
   <div class="atas"><button class="bulat" id="kePembuka" aria-label="Kembali ke awal"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cari"><svg class="kaca" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="cari" enterkeyhint="search" placeholder="Cari tempat atau jalan" autocomplete="off" aria-label="Cari tempat atau jalan"><ul id="hasilCari" hidden></ul></div></div>
-  <div class="zum"><button class="bulat" id="zTambah" aria-label="Perbesar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="bulat" id="zKurang" aria-label="Perkecil"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
+  <div class="zum"><button class="bulat" id="zTambah" aria-label="Perbesar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="bulat" id="zKurang" aria-label="Perkecil"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button class="bulat" id="lokasi" aria-label="Ke lokasi saya"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div>
   <div class="lembar">
-    <h2 id="jPeta">Ketuk bangunan yang punya cerita</h2><p class="ket" id="kPilih" aria-live="polite">Cari namanya, atau perbesar petanya lalu ketuk bangunannya.</p>
+    <h2 id="jPeta">Pilih tempatmu</h2><p class="ket" id="kPilih" aria-live="polite">Cari namanya di atas, atau ketuk bangunannya di peta.</p>
+    <div id="siapPakai" hidden><p>Atau coba yang sudah jadi:</p><div></div></div>
     <ul id="daftar"></ul>
     <div id="cepat" hidden><p>Ini tempat apa?</p><div></div></div>
     <button class="utama" id="lanjut" disabled>Lihat videonya</button>
@@ -94,15 +102,18 @@ label.isian{display:block;font-size:14px;font-weight:700;color:var(--redup)}labe
 .kendali{flex:none;padding:10px 16px calc(14px + var(--ab));max-width:560px;width:100%;margin:0 auto}
 .waktu{display:flex;align-items:center;gap:8px}.waktu input{flex:1;height:44px;accent-color:var(--kuning);margin:0}
 .baris{display:flex;gap:10px;margin-top:6px}.baris .utama{flex:1.5;padding:0 14px}.baris .kedua{flex:1;min-height:54px;border-radius:16px;padding:0 10px}
+#suasana{display:flex;gap:6px;margin:0 0 6px}#suasana button{flex:1 1 auto;border:2px solid var(--garis);border-radius:12px;font-size:14px;font-weight:700;padding:0 8px;white-space:nowrap}#suasana button[aria-checked=true]{background:var(--terang);color:var(--tinta);border-color:var(--terang)}
 #petunjuk{font-size:14px;color:var(--redup);text-align:center;margin-top:2px}
+@media(min-width:900px){#film,#jadi{display:grid!important;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 440px}#film[hidden],#jadi[hidden]{display:none!important}#film .bar,#jadi .bar{grid-column:1/-1}#film .panggung,#jadi .panggung{padding:0 0 24px 24px}#film .kendali,#jadi .kendali{align-self:center;padding:0 40px 60px 28px;max-width:none}#suasana{margin:18px 0}#suasana button{min-height:48px;font-size:15px}#petunjuk{text-align:left;font-size:15px;margin:0 0 18px}}
 </style>
 <section id="film" hidden>
   <div class="bar"><button class="bulat" id="kePeta" aria-label="Kembali ke peta"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="judul" id="jFilm">Pratinjau</span><span class="bulat" aria-hidden="true"></span></div>
   <div class="panggung"><div id="bingkai"><canvas id="kFilm" width="432" height="768"></canvas><button id="tekan" aria-label="Putar atau jeda"></button><button id="sunting" hidden aria-label="Ubah tulisan ini"><i><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></i></button><div id="muat"><span id="muatKet">Menyiapkan dunia 3D</span><div class="rel"><i id="muatRel"></i></div></div></div></div>
   <div class="kendali" id="kendali">
     <div class="waktu"><button class="bulat" id="putar" aria-label="Jeda"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><input type="range" id="geser" min="0" max="1000" value="0" aria-label="Posisi video"></div>
+    <div id="suasana" role="radiogroup" aria-label="Suasana video"><button role="radio" data-s="sore">Sore</button><button role="radio" data-s="soremalam">Sore ke malam</button><button role="radio" data-s="malam">Malam hujan</button></div>
     <p id="petunjuk">Ketuk tulisan di video untuk mengubahnya</p>
-    <div class="baris"><button class="kedua" id="lain">Ubah lainnya</button><button class="utama" id="buat">Buat video</button></div>
+    <div class="baris"><button class="kedua" id="lain">Atur tempat</button><button class="utama" id="buat">Buat video</button></div>
   </div>
   <div class="kendali" id="proses" hidden>
     <h2 style="font-size:23px" id="prJudul">Membuat videomu</h2><p class="ket" id="prKet" aria-live="polite" style="color:var(--redup);margin-top:4px">Menghitung waktu…</p>
@@ -134,8 +145,7 @@ dialog .dalam{padding:22px 18px calc(20px + var(--ab));display:grid;gap:16px}dia
 @media(min-width:700px){dialog{margin:auto;border-radius:24px}}
 </style>
 <dialog id="dUbah" aria-labelledby="dUbahJ"><form class="dalam" method="dialog"><h2 id="dUbahJ">Ubah tulisan</h2><label class="isian"><span id="l1"></span><input type="text" id="i1" autocomplete="off" enterkeyhint="done"></label><label class="isian"><span id="l2"></span><input type="text" id="i2" autocomplete="off" enterkeyhint="done"></label><button class="utama">Selesai</button></form></dialog>
-<dialog id="dLain" aria-labelledby="dLainJ"><div class="dalam"><h2 id="dLainJ">Ubah lainnya</h2><div id="susunan" style="display:grid;gap:10px"></div><p class="catat">Rumah, kos, dan kontrakan otomatis disamarkan: titiknya di peta akhir digeser ke jalan sekitar 45–95 meter dari sana. Bentuk rumahnya tetap terlihat.</p>
-  <fieldset class="pilah"><legend>Suasana</legend><div><label><input type="radio" name="suasana" value="sore"><span>Sore</span></label><label><input type="radio" name="suasana" value="soremalam"><span>Sore ke malam</span></label><label><input type="radio" name="suasana" value="malam"><span>Malam</span></label></div></fieldset>
+<dialog id="dLain" aria-labelledby="dLainJ"><div class="dalam"><h2 id="dLainJ">Atur tempat</h2><div id="susunan" style="display:grid;gap:10px"></div><p class="catat">Rumah, kos, dan kontrakan otomatis disamarkan: titiknya di peta akhir digeser ke jalan sekitar 45–95 meter dari sana. Bentuk rumahnya tetap terlihat.</p>
   <fieldset class="pilah"><legend>Ukuran video</legend><div><label><input type="radio" name="ukuran" value="720"><span>720p, lebih cepat</span></label><label><input type="radio" name="ukuran" value="1080"><span>1080p, lebih tajam</span></label></div></fieldset>
   <button class="utama" id="lainTutup">Selesai</button></div></dialog>
 <div id="kabar" role="status" hidden></div>

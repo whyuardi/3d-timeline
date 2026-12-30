@@ -1,6 +1,6 @@
 JEJAK
 
-Kode aplikasi (app.js, peta.js, jalur.js, film.js, suasana.js, tulis.js, video.js, dunia.js, jogja.js, alam.js, efek.js, pbr.js, kota.js, ikon.js, ringan.js, alat/olah_peta.py, hiasan.js, motor.js, orang.js, karakter.js): Ardhiansyah Wahyu Setyadi, 2026.
+Kode aplikasi (app.js, peta.js, jalur.js, film.js, suasana.js, tulis.js, video.js, dunia.js, jogja.js, alam.js, efek.js, pbr.js, kota.js, ikon.js, ringan.js, basah.js, mpv.js, spbu.js, alat/olah_peta.py, hiasan.js, motor.js, orang.js, karakter.js): Ardhiansyah Wahyu Setyadi, 2026.
 
 Data peta (seluruh isi folder peta): (c) OpenStreetMap contributors, Open Database License (ODbL) 1.0.
 https://www.openstreetmap.org/copyright

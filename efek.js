@@ -1,11 +1,12 @@
 // Rantai efek: adegan HDR -> cahaya volumetrik -> bloom -> color grading.
 import * as THREE from 'three';
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { BISING } from './pbr.js';
 
 const VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const bahan = (uniforms, fragmentShader, defines = {}) => new THREE.ShaderMaterial({ uniforms: Object.fromEntries(Object.entries(uniforms).map(([k, v]) => [k, { value: v }])), vertexShader: VS, fragmentShader, defines, depthTest: false, depthWrite: false, toneMapped: false });
 
+export const NL = 14; // lampu terdekat yang berpendar di kabut
 export class Efek {
   constructor(mesin, kamera, surya) {
     Object.assign(this, { mesin, kamera, surya });
@@ -14,7 +15,7 @@ export class Efek {
     this.rt.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType);
     this.vol = new THREE.WebGLRenderTarget(4, 4, { ...opsi, depthBuffer: false });
     this.kom = new THREE.WebGLRenderTarget(4, 4, { ...opsi, depthBuffer: false });
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.34, 0.62, 1.05);
+    this.UL = { lp: { value: Array.from({ length: NL }, () => new THREE.Vector4(0, -900, 0, 1)) }, lc: { value: Array.from({ length: NL }, () => new THREE.Vector3()) }, nl: { value: 0 } };
     // Menyusuri sinar pandang dan memeriksa peta bayangan di tiap langkah: berkas cahaya muncul di sela daun dan atap
     this.mVol = bahan({ tD: null, tS: null, balik: new THREE.Matrix4(), mS: new THREE.Matrix4(), kam: new THREE.Vector3(), arah: new THREE.Vector3(), warna: new THREE.Color(), padat: 1, t: 0 }, `
       #include <packing>
@@ -33,9 +34,14 @@ export class Efek {
     this.volR = this.vol.clone(); this.aoR = new THREE.WebGLRenderTarget(4, 4, { type: THREE.UnsignedByteType, depthBuffer: false });
     this.mRV = bahan({ tV: null, px: new THREE.Vector2() }, `varying vec2 vUv;uniform sampler2D tV;uniform vec2 px;void main(){vec3 v=vec3(0.);for(int i=0;i<2;i++)for(int j=0;j<2;j++)v+=texture2D(tV,vUv+(vec2(float(i),float(j))*2.-.5-.5)*px).rgb;gl_FragColor=vec4(v*.25,1.);}`);
     this.mRO = bahan({ tO: null, px: new THREE.Vector2() }, `varying vec2 vUv;uniform sampler2D tO;uniform vec2 px;void main(){vec2 p=texture2D(tO,vUv).rg;float o=0.,w=0.;for(int i=-1;i<=2;i++)for(int j=-1;j<=2;j++){vec2 q=texture2D(tO,vUv+vec2(float(i),float(j))*px).rg;float k=exp(-abs(q.g-p.g)*90.)+1e-3;o+=q.r*k;w+=k;}gl_FragColor=vec4(o/w,p.g,0.,1.);}`);
-    this.mKom = bahan({ tA: null, tV: null, tO: null, tD: null, px: new THREE.Vector2() }, `varying vec2 vUv;uniform sampler2D tA,tV,tO,tD;uniform vec2 px;
-      void main(){float z=sqrt(min(.1/(1.-texture2D(tD,vUv).r*.9999167)/100.,1.)),o=0.,w=0.;vec3 v=vec3(0.);for(int i=0;i<2;i++)for(int j=0;j<2;j++){vec2 q=texture2D(tO,vUv+(vec2(float(i),float(j))-.5)*px).rg;float k=exp(-abs(q.g-z)*90.)+1e-3;o+=q.r*k;v+=texture2D(tV,vUv+(vec2(float(i),float(j))-.5)*px).rgb*k;w+=k;}
-        o=mix(1.,o/w,.85);vec3 c=min(texture2D(tA,vUv).rgb,vec3(24.));gl_FragColor=vec4(c*mix(vec3(o),vec3(1.),c*.12)+v/w,1.);}`);
+    this.mKom = bahan({ tA: null, tV: null, tO: null, tD: null, px: new THREE.Vector2(), balik: new THREE.Matrix4(), kam: new THREE.Vector3(), kabutW: new THREE.Color(), kabutK: 0, t: 0, bobot: 1, dekat: 0.1 }, `varying vec2 vUv;uniform sampler2D tA,tV,tO,tD;uniform vec2 px;uniform mat4 balik;uniform vec3 kam,kabutW;uniform float kabutK,t,bobot,dekat;uniform vec4 lp[NL];uniform vec3 lc[NL];uniform int nl;${BISING}
+      void main(){float dz=texture2D(tD,vUv).r,z=sqrt(min(dekat/max(1.-dz,1e-6)/100.,1.)),o=0.,w=0.;vec3 v=vec3(0.);for(int i=0;i<2;i++)for(int j=0;j<2;j++){vec2 q=texture2D(tO,vUv+(vec2(float(i),float(j))-.5)*px).rg;float k=exp(-abs(q.g-z)*90.)+1e-3;o+=q.r*k;v+=texture2D(tV,vUv+(vec2(float(i),float(j))-.5)*px).rgb*k;w+=k;}
+        o=mix(1.,o/w,.85);vec3 c=min(texture2D(tA,vUv).rgb,vec3(48.));c=c*mix(vec3(o),vec3(1.),min(c*.12,1.))+v/w;
+        // Kabut: selimut tipis di dekat tanah, lalu pendar tiap lampu dihitung langsung dari jarak sinar pandang ke lampunya
+        vec4 q=balik*vec4(vec3(vUv,dz)*2.-1.,1.);vec3 a=q.xyz/q.w-kam;float L=length(a);vec3 r=a/L;if(kabutK>0.)c=mix(c,kabutW*(1.+1.5*exp(-max(r.y,0.)*9.)),1.-exp(-min(L,260.)*kabutK));
+        if(nl>0){L=min(L,160.);vec3 u=vec3(0.);for(int i=0;i<NL;i++){if(i>=nl)break;vec3 e=kam-lp[i].xyz;float b=dot(r,e),h=sqrt(max(dot(e,e)-b*b,0.))+.1,I=(atan((L+b)/h)-atan(b/h))/h;vec3 s=e+r*clamp(-b,0.,L);u+=lc[i]*I*mix(1.,mix(.22,1.,smoothstep(-.05,.6,-s.y/(length(s)+.02))),lp[i].w);}
+          c+=u*.0085*(.72+.56*fN(vec2(dot(r,vec3(3.,1.,2.))*3.+t*.05,r.y*6.)));}
+        gl_FragColor=vec4(c*bobot,1.);}`, { NL }); Object.assign(this.mKom.uniforms, this.UL);
     this.mWarna = bahan({ tA: null, paparan: 1, gelap: new THREE.Color(1, 1, 1), terang: new THREE.Color(1, 1, 1), jenuh: 1.08, kontras: 1.06, vinyet: 0.26, t: 0, mini: 0, rasio: 1, px: new THREE.Vector2(), tajam: 0.22 }, `
       varying vec2 vUv;uniform sampler2D tA;uniform vec2 px;uniform float tajam;uniform float paparan,jenuh,kontras,vinyet,t,mini,rasio;uniform vec3 gelap,terang;
       vec3 lensa(vec2 u){float r=mini*smoothstep(.09,.46,abs(u.y-.47))*.0125;vec3 c=texture2D(tA,u).rgb;if(r<.0004){
@@ -70,22 +76,19 @@ export class Efek {
         for(int i=0;i<CONTOH;i++){float f=(float(i)+.5)/float(CONTOH),R=mix(.12,1.5,f*f),s=g+float(i)*2.39996;vec2 u=vUv+vec2(cos(s)*proy[0][0],sin(s)*proy[1][1])*R*.5/max(z,.6);vec3 v=P(u)-p;float l=length(v);
           float k=smoothstep(R*2.6+.05,R*.9,l);o+=max(dot(n,v)/(l+1e-4)-.09-z*.0012,0.)*k;w+=1.;}
         gl_FragColor=vec4(clamp(1.-o/w*2.5,0.,1.),sqrt(min(z/100.,1.)),0.,1.);}`, { CONTOH: 14 });
+    // Pendar: gambar diperkecil bertahap lalu dibesarkan lagi, hasilnya bulat dan lembut
+    const S = '#define S(x,y) texture2D(tA,vUv+vec2(x,y)*px).rgb\n', TB = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, transparent: true };
+    this.mTurun = bahan({ tA: null, px: new THREE.Vector2(), awal: 0 }, `varying vec2 vUv;uniform sampler2D tA;uniform vec2 px;uniform float awal;\n${S}void main(){vec3 c=S(0.,0.)*.125+(S(-1.,1.)+S(1.,1.)+S(-1.,-1.)+S(1.,-1.))*.125+(S(-2.,0.)+S(2.,0.)+S(0.,2.)+S(0.,-2.))*.0625+(S(-2.,2.)+S(2.,2.)+S(-2.,-2.)+S(2.,-2.))*.03125;if(awal>.5){c=min(c,vec3(40.));float l=max(c.r,max(c.g,c.b));c*=smoothstep(.8,2.3,l);}gl_FragColor=vec4(c,1.);}`);
+    this.mNaik = Object.assign(bahan({ tA: null, px: new THREE.Vector2(), k: 1 }, `varying vec2 vUv;uniform sampler2D tA;uniform vec2 px;uniform float k;\n${S}void main(){gl_FragColor=vec4((S(0.,0.)*4.+(S(-1.,0.)+S(1.,0.)+S(0.,1.)+S(0.,-1.))*2.+S(-1.,1.)+S(1.,1.)+S(-1.,-1.)+S(1.,-1.))/16.*k,1.);}`), TB);
+    this.pir = []; this.kuatPendar = 0.075; this.mSalin = bahan({ tA: null, k: 1 }, 'varying vec2 vUv;uniform sampler2D tA;uniform float k;void main(){gl_FragColor=vec4(texture2D(tA,vUv).rgb*k,1.);}'); this.mTambah = Object.assign(this.mSalin.clone(), TB);
     this.fs = new FullScreenQuad(); this.volumetrik = true;
   }
-  ukur(w, h) { this.mWarna.uniforms.rasio.value = w / h; this.rt.setSize(w, h); this.kom.setSize(w, h); this.vol.setSize(Math.ceil(w / 2), Math.ceil(h / 2)); for (const x of [this.ao, this.aoR, this.volR]) x.setSize(Math.ceil(w / 2), Math.ceil(h / 2)); this.mRV.uniforms.px.value.set(2 / w, 2 / h); this.mRO.uniforms.px.value.set(2 / w, 2 / h); this.mAo.uniforms.px.value.set(1 / w, 1 / h); this.bloom.setSize(Math.ceil(w / 2), Math.ceil(h / 2)); this.mWarna.uniforms.px.value.set(1 / w, 1 / h); this.mKom.uniforms.px.value.set(2 / w, 2 / h); }
+  ukur(w, h) { this.mWarna.uniforms.rasio.value = w / h; this.rt.setSize(w, h); this.kom.setSize(w, h); this.vol.setSize(Math.ceil(w / 2), Math.ceil(h / 2)); for (const x of [this.ao, this.aoR, this.volR]) x.setSize(Math.ceil(w / 2), Math.ceil(h / 2)); this.mRV.uniforms.px.value.set(2 / w, 2 / h); this.mRO.uniforms.px.value.set(2 / w, 2 / h); this.mAo.uniforms.px.value.set(1 / w, 1 / h); this.pir.forEach(x => x.dispose()); this.pir = []; for (let k = 1; k < 9 && (h >> k) > 3; k++) this.pir.push(new THREE.WebGLRenderTarget(Math.max(2, w >> k), Math.max(2, h >> k), { type: THREE.HalfFloatType, format: THREE.RGBFormat, internalFormat: 'R11F_G11F_B10F', depthBuffer: false })); this.mWarna.uniforms.px.value.set(1 / w, 1 / h); this.mKom.uniforms.px.value.set(2 / w, 2 / h); }
   miniatur(m) { this.mWarna.uniforms.mini.value = m; }
   mutu(langkah, contoh) { this.mVol.defines.LANGKAH = langkah; this.mVol.needsUpdate = true; if (contoh) delete this.mWarna.defines.HALUSKAN; else this.mWarna.defines.HALUSKAN = ''; this.mWarna.needsUpdate = true; this.mAo.defines.CONTOH = contoh > 2 ? 12 : 7; this.mAo.needsUpdate = true; if (this.rt.samples !== contoh) { this.rt.samples = contoh; this.rt.dispose(); } }
   tahap(m, ke) { this.fs.material = m; this.mesin.setRenderTarget(ke); this.fs.render(this.mesin); }
-  gambar(adegan, t) {
-    const { mesin, kamera, surya } = this, V = this.mVol.uniforms;
-    mesin.setRenderTarget(this.rt); mesin.render(adegan, kamera);
-    if (surya.shadow.map) {
-      V.tD.value = this.rt.depthTexture; V.tS.value = surya.shadow.map.texture; V.mS.value = surya.shadow.matrix; V.balik.value.copy(kamera.matrixWorld).multiply(kamera.projectionMatrixInverse); V.kam.value.copy(kamera.position); V.t.value = t;
-      this.tahap(this.mVol, this.vol); this.mRV.uniforms.tV.value = this.vol.texture; this.tahap(this.mRV, this.volR);
-    }
-    { const O = this.mAo.uniforms; O.tD.value = this.rt.depthTexture; O.proy.value.copy(kamera.projectionMatrix); O.balikP.value.copy(kamera.projectionMatrixInverse); this.tahap(this.mAo, this.ao); this.mRO.uniforms.tO.value = this.ao.texture; this.tahap(this.mRO, this.aoR); this.mKom.uniforms.tO.value = this.aoR.texture; this.mKom.uniforms.tD.value = this.rt.depthTexture; }
-    this.mKom.uniforms.tA.value = this.rt.texture; this.mKom.uniforms.tV.value = this.volR.texture; this.tahap(this.mKom, this.kom);
-    this.bloom.render(mesin, null, this.kom, 0, false);
-    this.mWarna.uniforms.tA.value = this.kom.texture; this.mWarna.uniforms.t.value = t % 10; this.tahap(this.mWarna, null);
+  pendar(sumber) { // hasilnya ditambahkan ke gambar sumber
+    const { mesin, mTurun: T, mNaik: N, pir } = this, B = [0.5, 0.6, 0.75, 0.85, 0.9, 0.85, 0.7, 0.5]; let a = sumber; pir.forEach((r, k) => { T.uniforms.tA.value = a.texture; T.uniforms.px.value.set(1 / a.width, 1 / a.height); T.uniforms.awal.value = k ? 0 : 1; this.tahap(T, r); a = r; });
+    const ac = mesin.autoClear; mesin.autoClear = false; for (let k = pir.length - 1; k >= 0; k--) { N.uniforms.tA.value = pir[k].texture; N.uniforms.px.value.set(1 / pir[k].width, 1 / pir[k].height); N.uniforms.k.value = k ? B[k] : this.kuatPendar; this.tahap(N, k ? pir[k - 1] : sumber); } mesin.autoClear = ac;
   }
 }

@@ -2,14 +2,16 @@
 
 <img src="contoh.jpg" width="240" alt="Cuplikan video Jejak Wahyu: kampung beratap genteng saat senja">
 
-Web untuk mengubah tempat-tempat dalam hidupmu menjadi video tegak 9:16. Pilih 2 sampai 6 bangunan di peta, dunia 3D dan gerak kameranya dibuat otomatis, lalu simpan sebagai MP4 untuk Story atau Reels.
+Web untuk mengubah tempat-tempat dalam hidupmu menjadi video tegak 9:16. Pilih 1 sampai 6 tempat di peta, dunia 3D dan gerak kameranya dibuat otomatis, lalu simpan sebagai MP4 untuk Story atau Reels.
 
 Petanya mencakup Kota Yogyakarta dan sekitarnya, kira-kira 10 x 11 km dari Sleman sampai Bantul: 305 ribu bangunan, 31 ribu ruas jalan, serta 8 ribu nama tempat dan jalan yang bisa dicari. Pencariannya memaklumi salah ketik dan singkatan, mendahulukan yang dekat, dan menerima koordinat dari Google Maps.
 
 ## Yang menarik di dalamnya
 
 - **Tanpa server.** Pratinjau, render, dan kompresi MP4 berjalan di perangkat pengguna (WebGL2 + WebCodecs). Tidak ada akun, dan foto tidak pernah diunggah.
-- **Kamera otomatis.** Untuk tiap bangunan, `jalur.js` menilai 720 posisi kamera: terhalang atap atau pohon, arah jalan, dan arah matahari. Rutenya dihitung dengan Dijkstra di atas data jalan OpenStreetMap.
+- **Jalan basah yang memantul.** Genangan, riak hujan, dan pantulan jalan dihitung langsung (`basah.js`): dunia digambar sekali lagi dari kamera yang dicerminkan, lalu makin kabur makin jauh bendanya. Tiap lampu berpendar di udara lembap menurut jarak sinar pandang ke lampunya.
+- **Mutu mengikuti perangkat.** Saat membuat video, tiap gambar dirata-rata dari 1 sampai 6 sampel, tergantung kecepatan HP atau laptopnya.
+- **Kamera otomatis.** Untuk tiap bangunan, `jalur.js` mencari tempat berdiri sejajar mata di tepi jalan sekitarnya: tidak terhalang tembok, pagar, pohon, atau tiang, papan namanya terlihat, dan ada jalan basah di depannya. Kalau tidak ada, kamera naik dan memilih dari 720 posisi di atas atap. Rutenya dihitung dengan Dijkstra di atas data jalan OpenStreetMap.
 - **Kampung dari denah asli.** Denah bangunan dan jalan berasal dari OpenStreetMap. Atap, jendela, teras, dan pagar dibuat prosedural.
 - **Satu kota di HP.** Peta dipotong menjadi petak kecil. Bangunan rinci hanya dibuat di sekitar tempat pilihan; sisanya digambar sebagai rumah ringan dengan instancing, jadi ratusan ribu bangunan muat dalam beberapa panggilan gambar.
 - **Tempat yang dikenali.** Monjali, Tugu, Pagelaran Keraton, Vredeburg, Stasiun Tugu, Masjid Gedhe, Taman Sari, Gedung Pusat UGM, Grha Sabha, plengkung, stadion, dan semua SPBU punya model sendiri (`ikon.js`). Masjid, gereja, sekolah, dan mal dibentuk menurut jenisnya, dan gedung pilihan diberi papan nama.
@@ -46,12 +48,15 @@ Titik nol koordinat ada di bagian atas skrip. Nama yang tampak seperti hunian pr
 | `peta.js` | Peta 2D untuk memilih bangunan |
 | `kota.js` | Mengambil petak peta di sekitar tempat pilihan |
 | `ikon.js` | Model ikon Jogja dan SPBU |
+| `spbu.js` | SPBU versi dekat, dipakai kalau SPBU-nya dipilih |
+| `mpv.js` | Mobil, bentuknya dari fungsi jarak tanpa berkas model |
+| `basah.js` | Jalan basah, pantulan, dan gerimis |
 | `ringan.js` | Kota versi ringan di luar kawasan rinci |
 | `peta/` | Data peta hasil olahan dari OpenStreetMap |
 | `alat/olah_peta.py` | Mengubah berkas `.osm.pbf` menjadi isi `peta/` |
 | `jalur.js` | Rute, sudut pandang, gerak kamera |
 | `film.js` | Menyusun satu gambar pada detik tertentu |
-| `suasana.js`, `efek.js` | Cahaya sore dan malam, kabut, bloom, kabur gerak |
+| `suasana.js`, `efek.js` | Cahaya sore dan malam hujan, kabut, pendar lampu, kabur gerak |
 | `tulis.js` | Judul, nama tempat, jarak, pin, foto |
 | `video.js` | Kompresi dan pembungkusan MP4 |
 | `dunia.js`, `jogja.js`, `alam.js`, dan lainnya | Bangunan, jalan, pohon, kendaraan |
@@ -65,6 +70,7 @@ Chrome, Edge, atau Safari terbaru dengan WebGL2 dan WebCodecs. Kalau pengode vid
 - Wilayahnya baru Kota Yogyakarta dan sekitarnya.
 - Tanahnya datar, tanpa beda tinggi.
 - Hampir semua bangunan di OpenStreetMap hanya punya denah, tanpa tinggi atau jenis, jadi bentuk rumah dan gedung biasa adalah perkiraan. Model ikon disederhanakan dan belum diukur di lapangan. Kos, gedung depan UTY, dan kontrakan dimodelkan khusus.
+- Lampu jalan, mobil, dan lampu sorot bangunan adalah hiasan, bukan data peta.
 - Letak kos dan kontrakan di contoh "Jejak Wahyu" sengaja bukan letak aslinya.
 - Video belum berisi suara. Lagu ditambah di Instagram.
 

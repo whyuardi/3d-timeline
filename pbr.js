@@ -8,12 +8,12 @@ const muat = (f, meter, warna) => { const t = new THREE.TextureLoader().load(f);
 const foto = {};
 export const siapkanFoto = () => { foto.r ??= muat('rumput.webp', 1, true); foto.t ??= muat('tanah.webp', 1, true); };
 let bising = null; // R = derau halus, G = gabungan tiga oktaf; satu ulangan = 64 satuan
-function teksturBising() {
+export function teksturBising() {
   if (bising) return bising; const n = 512, d = new Uint8Array(n * n * 4), s = (x, y, p, b) => derau(x / n * p, y / n * p, p, b);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const a = s(x, y, 64, 71), k = (y * n + x) * 4; d[k] = a * 255; d[k + 1] = (a * 0.55 + s(x, y, 128, 72) * 0.3 + s(x, y, 256, 73) * 0.15) * 255; d[k + 3] = 255; }
   bising = new THREE.DataTexture(d, n, n); bising.wrapS = bising.wrapT = THREE.RepeatWrapping; bising.magFilter = THREE.LinearFilter; bising.minFilter = THREE.LinearMipmapLinearFilter; bising.generateMipmaps = true; bising.needsUpdate = true; return bising;
 }
-const BISING_T = 'uniform sampler2D bisingT;float vN(vec2 p){return texture2D(bisingT,p/64.).r;}float fN(vec2 p){return texture2D(bisingT,p/64.).g;}';
+export const BISING_T = 'uniform sampler2D bisingT;float vN(vec2 p){return texture2D(bisingT,p/64.).r;}float fN(vec2 p){return texture2D(bisingT,p/64.).g;}';
 // Kotoran dan usang di ruang dunia, supaya permukaan luas tidak terlihat seragam
 const USANG = {
   dinding: `{ vec3 wn=normalize(vNDunia);float dt=1.-abs(wn.y);vec2 wu=abs(wn.x)>abs(wn.z)?vDunia.zy:vDunia.xy;float a=fN(wu*.42+vDunia.xz*.03),b=fN(vec2(wu.x*2.6,wu.y*.2)),h=vDunia.y+.25;
