@@ -1,8 +1,8 @@
 JEJAK
 
-Kode aplikasi (app.js, peta.js, jalur.js, film.js, suasana.js, tulis.js, video.js, dunia.js, jogja.js, alam.js, efek.js, pbr.js, hiasan.js, motor.js, orang.js, karakter.js): Ardhiansyah Wahyu Setyadi, 2026.
+Kode aplikasi (app.js, peta.js, jalur.js, film.js, suasana.js, tulis.js, video.js, dunia.js, jogja.js, alam.js, efek.js, pbr.js, kota.js, ringan.js, alat/olah_peta.py, hiasan.js, motor.js, orang.js, karakter.js): Ardhiansyah Wahyu Setyadi, 2026.
 
-Data peta (jogja.json, tempat.json): (c) OpenStreetMap contributors, Open Database License (ODbL) 1.0.
+Data peta (seluruh isi folder peta): (c) OpenStreetMap contributors, Open Database License (ODbL) 1.0.
 https://www.openstreetmap.org/copyright
 Turunan data ini tetap berlisensi ODbL. Tulisan "Peta (c) OpenStreetMap contributors" di web dan di akhir video tidak boleh dihapus.
 

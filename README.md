@@ -4,13 +4,15 @@
 
 Web untuk mengubah tempat-tempat dalam hidupmu menjadi video tegak 9:16. Pilih 2 sampai 6 bangunan di peta, dunia 3D dan gerak kameranya dibuat otomatis, lalu simpan sebagai MP4 untuk Story atau Reels.
 
-Versi pertama mencakup sekitar 0,9 x 0,9 km di sekitar kampus UTY, Sleman, Yogyakarta.
+Petanya mencakup Kota Yogyakarta dan sekitarnya, kira-kira 10 x 11 km dari Sleman sampai Bantul: 305 ribu bangunan, 31 ribu ruas jalan, dan 5 ribu nama tempat yang bisa dicari.
 
 ## Yang menarik di dalamnya
 
 - **Tanpa server.** Pratinjau, render, dan kompresi MP4 berjalan di perangkat pengguna (WebGL2 + WebCodecs). Tidak ada akun, dan foto tidak pernah diunggah.
 - **Kamera otomatis.** Untuk tiap bangunan, `jalur.js` menilai 480 posisi kamera: terhalang atap atau pohon, arah jalan, dan arah matahari. Rutenya dihitung dengan Dijkstra di atas data jalan OpenStreetMap.
 - **Kampung dari denah asli.** Denah bangunan dan jalan berasal dari OpenStreetMap. Atap, jendela, teras, dan pagar dibuat prosedural.
+- **Satu kota di HP.** Peta dipotong menjadi petak kecil. Bangunan rinci hanya dibuat di sekitar tempat pilihan; sisanya digambar sebagai rumah ringan dengan instancing, jadi ratusan ribu bangunan muat dalam beberapa panggilan gambar.
+- **Terbang tinggi.** Tempat yang berjarak lebih dari 900 meter disambung dengan adegan terbang di atas kota.
 - **Lokasi pribadi disamarkan.** Titik rumah, kos, dan kontrakan di peta penutup digeser ke jalan sekitar 45 sampai 95 meter.
 - **Tahan gangguan.** Kalau pengode video ditutup sistem, render dilanjutkan dari gambar terakhir yang selamat.
 
@@ -24,12 +26,27 @@ python3 -m http.server 8000
 
 Buka `http://localhost:8000`. Untuk dipasang di internet, unggah seluruh isi folder ke hosting statis (GitHub Pages, Netlify, Vercel, atau Cloudflare Pages). WebCodecs dan tombol Bagikan butuh HTTPS.
 
+## Mengganti atau memperluas wilayah
+
+Ambil potongan peta berformat `.osm.pbf`, lalu jalankan:
+
+```
+pip install osmium
+python3 alat/olah_peta.py potongan.osm.pbf peta
+```
+
+Titik nol koordinat ada di bagian atas skrip. Nama yang tampak seperti hunian pribadi tidak ikut ke pencarian.
+
 ## Isi berkas
 
 | Berkas | Tugas |
 | --- | --- |
 | `index.html`, `app.js` | Tampilan dan alur: pembuka, peta, pratinjau, render, hasil |
 | `peta.js` | Peta 2D untuk memilih bangunan |
+| `kota.js` | Mengambil petak peta di sekitar tempat pilihan |
+| `ringan.js` | Kota versi ringan di luar kawasan rinci |
+| `peta/` | Data peta hasil olahan dari OpenStreetMap |
+| `alat/olah_peta.py` | Mengubah berkas `.osm.pbf` menjadi isi `peta/` |
 | `jalur.js` | Rute, sudut pandang, gerak kamera |
 | `film.js` | Menyusun satu gambar pada detik tertentu |
 | `suasana.js`, `efek.js` | Cahaya sore dan malam, kabut, bloom, kabur gerak |
@@ -43,7 +60,8 @@ Chrome, Edge, atau Safari terbaru dengan WebGL2 dan WebCodecs. Kalau pengode vid
 
 ## Batas versi ini
 
-- Wilayahnya baru sekitar UTY.
+- Wilayahnya baru Kota Yogyakarta dan sekitarnya.
+- Tanahnya datar, tanpa beda tinggi.
 - Tampilan bangunan dibuat otomatis, jadi bentuknya mendekati, bukan salinan. Kos, gedung depan UTY, dan kontrakan dimodelkan khusus.
 - Letak kos dan kontrakan di contoh "Jejak Wahyu" sengaja bukan letak aslinya.
 - Video belum berisi suara. Lagu ditambah di Instagram.

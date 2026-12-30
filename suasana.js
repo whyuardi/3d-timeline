@@ -20,18 +20,21 @@ export class Suasana {
     this.langit = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 30), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { a: { value: this.s[0].kubus }, b: { value: this.s[1].kubus }, m: { value: 0 }, s: { value: this.s[0].arahL }, silau: { value: this.s[0].w.silau } }, vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader: 'varying vec3 d;uniform samplerCube a,b;uniform float m;uniform vec3 s,silau;void main(){vec3 n=normalize(d),c=mix(textureCube(a,n).rgb,textureCube(b,n).rgb,m);c+=silau*smoothstep(.9994,.9998,dot(n,s))*16.*(1.-m);gl_FragColor=vec4(c,1.);}' })); this.langit.renderOrder = -2; adegan.add(this.langit);
     adegan.fog.color = new THREE.Color(); kamera.far = 2400; kamera.layers.enable(1);
-    { const sm = mesin.shadowMap, asli = sm.render, H = D.hutan; sm.render = (l, a, k) => { if (a !== adegan || !sm.needsUpdate) return; const b = [...H.bayang.flat(), H.semakB]; for (const m of b) m.visible = m.count > 0; asli.call(sm, l, a, k); for (const m of b) m.visible = false; }; }
+    { const sm = mesin.shadowMap, asli = sm.render; sm.render = (l, a, k) => { const H = D.hutan; if (!H) return; if (a !== adegan || !sm.needsUpdate) return; const b = [...H.bayang.flat(), H.semakB]; for (const m of b) m.visible = m.count > 0; asli.call(sm, l, a, k); for (const m of b) m.visible = false; }; }
     this.titik = Array.from({ length: hp ? 4 : 9 }, () => { const l = new THREE.PointLight('#ffae62', 0, 20, 1.6); adegan.add(l); return l; });
-    this.lampuKampung(); this.siapkanGerak(); this.bay = {};
+    this.siapkanGerak(); this.bay = {};
     for (const m of D.gunungMat) m.opacity = 1;
   }
+  // Dipanggil tiap kali isi dunia diganti
+  gantiKota() { this.bay = {}; this.jl = this.lp = this.urut = this.m = undefined; this.lampuKampung(); this.D.mesin.shadowMap.needsUpdate = true; }
   // Genangan cahaya di tanah dan titik lampu yang terlihat dari udara
   lampuKampung() {
-    const { lampu, DASAR, adegan } = this.D, o = new THREE.Object3D(), g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+    const { lampu, lampuKota, DASAR, adegan } = this.D; for (const m of [this.genang, this.bintik]) if (m) { adegan.remove(m); m.geometry.dispose(); m.material.dispose(); m.dispose?.(); }
+    const o = new THREE.Object3D(), g = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
     const m = this.genang = new THREE.InstancedMesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform float k;void main(){float r=length(u);if(r>1.)discard;gl_FragColor=vec4(vec3(1.,.52,.2)*pow(1.-r,2.2)*k,1.);}' }), lampu.length);
     lampu.forEach(([x, , z], i) => { o.position.set(x, DASAR + 0.34, z); o.scale.setScalar(17); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); m.frustumCulled = false; m.renderOrder = 10; adegan.add(m);
-    const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(lampu.flat(), 3));
-    const p = this.bintik = new THREE.Points(b, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 }, H: { value: 1920 } }, vertexShader: 'uniform float H;varying float t;void main(){vec4 q=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;gl_Position.z-=.0004*gl_Position.w;gl_PointSize=clamp(H*1.43/-q.z,H*.006,H*.05);t=smoothstep(3.,24.,-q.z);}', fragmentShader: 'uniform float k;varying float t;void main(){float r=length(gl_PointCoord*2.-1.);if(r>1.)discard;gl_FragColor=vec4(vec3(1.,.66,.34)*(pow(1.-r,3.)*3.+smoothstep(.22,.1,r)*5.)*k*t,1.);}' })); p.frustumCulled = false; p.renderOrder = 11; adegan.add(p);
+    const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute([...lampu, ...lampuKota].flat(), 3));
+    const p = this.bintik = new THREE.Points(b, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 }, H: { value: this.h ?? 1920 } }, vertexShader: 'uniform float H;varying float t;void main(){vec4 q=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*q;gl_Position.z-=.0004*gl_Position.w;gl_PointSize=clamp(H*1.43/-q.z,H*.0042,H*.05);t=smoothstep(3.,24.,-q.z)*mix(1.,.55,smoothstep(500.,3500.,-q.z));}', fragmentShader: 'uniform float k;varying float t;void main(){float r=length(gl_PointCoord*2.-1.);if(r>1.)discard;gl_FragColor=vec4(vec3(1.,.66,.34)*(pow(1.-r,3.)*3.+smoothstep(.22,.1,r)*5.)*k*t,1.);}' })); p.frustumCulled = false; p.renderOrder = 11; adegan.add(p);
   }
   // Kabur gerak dari perpindahan kamera, ditambah semburat matahari
   siapkanGerak() {
@@ -42,27 +45,29 @@ export class Suasana {
   }
   ukur(w, h, { bayang = 2048, langkah = 10, contoh = 4 } = {}) {
     const { mesin, kamera, surya } = this.D, e = this.efek; mesin.setPixelRatio(1); mesin.setSize(w, h, false); e.ukur(w, h); this.rtG.setSize(w, h); e.mutu(langkah, contoh); kamera.aspect = w / h; this.w = w; this.h = h;
-    if (surya.shadow.mapSize.x !== bayang) { surya.shadow.mapSize.setScalar(bayang); surya.shadow.map?.dispose(); surya.shadow.map = null; this.bay = {}; } this.bintik.material.uniforms.H.value = h;
+    if (surya.shadow.mapSize.x !== bayang) { surya.shadow.mapSize.setScalar(bayang); surya.shadow.map?.dispose(); surya.shadow.map = null; this.bay = {}; } if (this.bintik) this.bintik.material.uniforms.H.value = h;
   }
   pakai(m) { // 0 = sore, 1 = malam
     if (this.m === m) return; this.m = m; const [a, b] = this.s, { D, efek } = this, q = k => campur(a[k], b[k], m), c = (t, k) => t.copy(a.w[k]).lerp(b.w[k], m), g = efek.mWarna.uniforms, V = efek.mVol.uniforms, l = q('lampu');
     c(D.surya.color, 'sinar'); D.surya.intensity = q('kuat'); c(D.adegan.fog.color, 'kabut'); D.kubah.intensity = q('kubah'); c(D.kubah.color, 'kubahW'); D.adegan.environment = m < 0.5 ? a.env : b.env; D.adegan.environmentIntensity = m < 0.5 ? campur(a.lingkungan, 0.6, m * 2) : campur(0.75, b.lingkungan, m * 2 - 1);
     this.langit.material.uniforms.m.value = m; c(V.warna.value, 'volum').multiplyScalar(q('kuat')); V.arah.value.copy(D.ARAH); g.paparan.value = q('paparan'); g.gelap.value.setRGB(...a.gelap.map((x, i) => campur(x, b.gelap[i], m))); g.terang.value.setRGB(...a.terang.map((x, i) => campur(x, b.terang[i], m))); g.jenuh.value = q('jenuh'); g.kontras.value = q('kontras');
-    D.LAMPU.emissiveIntensity = l * 9; D.REM.emissiveIntensity = l * 3; D.LAMPUM.emissiveIntensity = 0.25; D.kaca.emissiveIntensity = l * 1.5; for (const k of [D.J.kacaR, ...(D.J.kacaLain ?? [])]) if (k) k.emissiveIntensity = l * 2.6; for (const k of D.gunungMat) k.color.copy(W('#ffd9c0')).lerp(W('#4a5a8c'), m);
+    D.LAMPU.emissiveIntensity = l * 9; D.REM.emissiveIntensity = l * 3; D.LAMPUM.emissiveIntensity = 0.25; D.kaca.emissiveIntensity = l * 1.5; for (const k of [D.J.kacaR, ...(D.J.kacaLain ?? [])]) if (k) k.emissiveIntensity = l * 2.6; D.ringan.nyala.value = l * l * 1.5; D.siluet.material.color.copy(D.adegan.fog.color).lerp(W('#6f8a8c'), 0.22 * (1 - m)).multiplyScalar(campur(0.97, 0.62, m)); for (const k of D.gunungMat) k.color.copy(W('#ffd9c0')).lerp(W('#4a5a8c'), m);
   }
   gambar({ p, arah, fov, lama, fokus, m, t }) {
     const { D } = this, { kamera, surya, hutan, J, mesin, adegan } = D, udara = p.y; this.pakai(m);
-    const pasang = o => { kamera.position.copy(o.p); kamera.fov = o.fov; kamera.up.set(0, 1, 0); kamera.lookAt(o.p.x + o.arah.x, o.p.y + o.arah.y, o.p.z + o.arah.z); kamera.updateProjectionMatrix(); kamera.updateMatrixWorld(true); };
+    { const jauh = Math.max(1500, D.kota.rentang * 0.8 + udara * 2.2 + 900), d = jauh / 690; D.merapi.scale.setScalar(d); D.merapi.position.set(p.x, udara * 0.9, p.z); D.siluet.scale.set(jauh * 1.05, jauh * 1.05, jauh * 1.05); D.siluet.position.set(p.x, udara * 0.985, p.z); kamera.far = Math.max(2400, jauh * 2.4); }
+    kamera.near = udara > 80 ? 1.5 : 0.1; const pasang = o => { kamera.position.copy(o.p); kamera.fov = o.fov; kamera.up.set(0, 1, 0); kamera.lookAt(o.p.x + o.arah.x, o.p.y + o.arah.y, o.p.z + o.arah.z); kamera.updateProjectionMatrix(); kamera.updateMatrixWorld(true); };
     pasang(lama); this.PV.copy(kamera.projectionMatrix).multiply(kamera.matrixWorldInverse); pasang({ p, arah, fov });
     const f = udara > 25 ? { x: campur(fokus[0], p.x, 0.35), z: campur(fokus[1], p.z, 0.35) } : { x: fokus[0], z: fokus[1] }; D.isiPetak(f, udara < 30);
     // Bayangan hanya dihitung ulang saat pusatnya bergeser
-    const j = Math.min(230, Math.max(46, udara * 2.6 + 26)), q = Math.pow(2, Math.ceil(Math.log2(j / 46) * 2) / 2) * 46, lk = q / 5, bx = Math.round(f.x / lk) * lk, bz = Math.round(f.z / lk) * lk, B = this.bay, ganti = B.q !== q || B.x !== bx || B.z !== bz;
+    surya.shadow.intensity = 1 - THREE.MathUtils.smoothstep(udara, 260, 460); const j = Math.min(260, Math.max(46, udara * 2.6 + 26)), q = Math.pow(2, Math.ceil(Math.log2(j / 46) * 2) / 2) * 46, lk = q / 5, bx = Math.round(f.x / lk) * lk, bz = Math.round(f.z / lk) * lk, B = this.bay, ganti = B.q !== q || B.x !== bx || B.z !== bz;
     if (ganti) { if (B.q !== q) { Object.assign(surya.shadow.camera, { left: -q, right: q, top: q, bottom: -q, near: 1, far: 900 }); surya.shadow.camera.updateProjectionMatrix(); surya.shadow.normalBias = q / 700; } this.bay = { q, x: bx, z: bz }; surya.target.position.set(bx, 0, bz); surya.position.copy(D.ARAH).multiplyScalar(420).add(surya.target.position); surya.target.updateMatrixWorld(); mesin.shadowMap.needsUpdate = true; }
     const h = Math.hypot(arah.x, arah.z) || 1; if (ganti) hutan.lalu.n = 99; hutan.perbarui(p.x, p.z, udara > 40 ? 900 : 520, this.hp ? (udara > 40 ? 3 : 2) : 6, arah.x / h, arah.z / h, udara > 40, { x: bx, z: bz }, q + 6);
-    for (const k of D.cerita3D) { const [x, z, r] = k.userData.dekat; k.visible = Math.hypot(x - p.x, z - p.z) < r; } if (this.jl !== (this.jl = Math.round(p.x / 6) + ',' + Math.round(p.z / 6))) J.jauhDekat(p.x, p.z, 1100); D.aturParkir(f);
-    { const d = (p.z + 950) / 690; D.merapi.scale.setScalar(d); D.merapi.position.set(p.x, 0, p.z); } { const tinggi = jepit((udara - 90) / 200, 0, 1.6); adegan.fog.near = campur(this.s[0].dekat, this.s[1].dekat, m) + tinggi * 330; adegan.fog.far = campur(this.s[0].jauh, this.s[1].jauh, m) + tinggi * 900 * (1 - m); } D.angin.value = t; this.langit.position.copy(p);
+    for (const k of D.cerita3D) { const [x, z, r] = k.userData.dekat; k.visible = Math.hypot(x - p.x, z - p.z) < (udara > 60 ? Math.max(r, 2500) : r); } if (this.jl !== (this.jl = Math.round(p.x / 6) + ',' + Math.round(p.z / 6) + (udara > 60))) J.jauhDekat(p.x, p.z, udara > 60 ? 1e6 : 1100); // dari udara semua kawasan rinci terlihat, supaya tidak ada petak kosong
+    D.aturParkir(f);
+     { const tinggi = jepit((udara - 90) / 200, 0, 1.6); adegan.fog.near = campur(this.s[0].dekat, this.s[1].dekat, m) + tinggi * 330 + Math.max(0, udara - 240) * 1.6; adegan.fog.far = campur(this.s[0].jauh, this.s[1].jauh, m) + tinggi * 900 * (1 - m) + Math.max(0, udara - 240) * 5; } D.angin.value = t; this.langit.position.copy(p);
     this.efek.mVol.uniforms.padat.value = campur(this.s[0].padat, this.s[1].padat, m) * (udara > 30 ? 0.6 : 1) / (1 + Math.max(0, udara - 90) / 45);
-    { const nyala = m * m, k = this.lp !== (this.lp = Math.round(f.x / 4) + ',' + Math.round(f.z / 4)) ? (this.urut = D.lampu.map(a => [Math.hypot(a[0] - f.x, a[2] - f.z), a]).sort((a, b) => a[0] - b[0]).slice(0, this.titik.length)) : this.urut; this.titik.forEach((c, i) => { c.position.set(...k[i][1]); c.intensity = nyala * 30; }); this.genang.visible = this.bintik.visible = m > 0.02; this.genang.material.uniforms.k.value = nyala * (udara > 25 ? 0.42 : 0.16); this.bintik.material.uniforms.k.value = nyala; }
+    { const nyala = m * m, k = this.lp !== (this.lp = Math.round(f.x / 4) + ',' + Math.round(f.z / 4)) ? (this.urut = [...D.lampu, ...Array(this.titik.length).fill([0, -500, 0])].map(a => [Math.hypot(a[0] - f.x, a[2] - f.z), a]).sort((a, b) => a[0] - b[0]).slice(0, this.titik.length)) : this.urut; this.titik.forEach((c, i) => { c.position.set(...k[i][1]); c.intensity = nyala * 30; }); this.genang.visible = this.bintik.visible = m > 0.02; this.genang.material.uniforms.k.value = nyala * (udara > 25 ? 0.42 : 0.16); this.bintik.material.uniforms.k.value = nyala; }
     this.rantai(t);
   }
   rantai(t) {

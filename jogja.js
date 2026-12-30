@@ -4,35 +4,36 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { nyata } from './pbr.js';
 
-const LEBAR = [7.4, 8, 5, 5.8, 4.8, 4.6, 2.8, 3.2, 1.6, 2.4, 8]; // per kelas jalan
 const jepit = THREE.MathUtils.clamp;
 const PETAK = 95;
 
 export class Jogja {
-  constructor(data, { OX, OZ, DASAR, adegan, T, GENTENG, PAVING, LAMPU, kaca, sentuh }) {
-    Object.assign(this, { data, OX, OZ, DASAR, adegan, T, sentuh, LAMPU, kaca, GENTENG, PAVING });
-    const [a, b, c, d] = data.batas; this.kotak = [OX + a / 10, OX + b / 10, OZ + c / 10, OZ + d / 10];
+  constructor(data, { DASAR, adegan, T, GENTENG, PAVING, LAMPU, kaca, sentuh }) {
+    Object.assign(this, { data, DASAR, adegan, T, sentuh, LAMPU, kaca, GENTENG, PAVING });
+    this.blok = data.blok.map(k => ({ k })); this.luas = this.blok.reduce((s, { k }) => s + (k[1] - k[0]) * (k[3] - k[2]), 0) / 784000; // dibanding kawasan versi pertama
     let s = 20261230; this.acak = () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, s | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-    this.jalan = data.jalan.map(j => ({ k: j[0], satu: !!j[1], nama: data.nama[j[2]], l: LEBAR[j[0]], p: this.titik(j, 3) }));
+    this.jalan = data.jalan;
     { let q = 77123; this.acak2 = () => { q = q + 0x6D2B79F5 | 0; let t = Math.imul(q ^ q >>> 15, q | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; } this.semakH = []; this.kelapa = []; this.pisangH = []; this.poligon = []; this.hash = new Map(); this.petak = new Map(); this.lampu = [];
   }
-  titik(a, i) { const p = []; for (; i < a.length; i += 2) p.push([this.OX + a[i] / 10, this.OZ + a[i + 1] / 10]); return p; }
 
   // ---------- Topeng: kode tiap setengah meter. 0 kosong, 1 jalan, 2 bangunan, 3 air, 4 sawah, 5 lantai ----------
   topeng(tambahan) {
-    const [x0, x1, z0, z1] = this.kotak, R = 2, w = Math.ceil((x1 - x0) * R), h = Math.ceil((z1 - z0) * R), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true });
+    for (const B of this.blok) { const [x0, x1, z0, z1] = B.k, R = 2, w = Math.ceil((x1 - x0) * R), h = Math.ceil((z1 - z0) * R), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true });
     g.setTransform(R, 0, 0, R, -x0 * R, -z0 * R); g.fillStyle = '#000'; g.fillRect(x0, z0, x1 - x0, z1 - z0); g.lineCap = g.lineJoin = 'round';
     const bentuk = p => { g.beginPath(); p.forEach(([x, z], i) => i ? g.lineTo(x, z) : g.moveTo(x, z)); }, isi = (p, k) => { bentuk(p); g.closePath(); g.fillStyle = `rgb(${k * 40},0,0)`; g.fill(); }, garis = (p, l, k) => { bentuk(p); g.lineWidth = l; g.strokeStyle = `rgb(${k * 40},0,0)`; g.stroke(); };
-    for (const s of this.data.sawah) isi(this.titik(s, 0), 4);
-    for (const a of this.data.air) garis(this.titik(a, 1), a[0] ? 7 : 4.4, 3);
-    for (const j of this.jalan) garis(j.p, j.l + 0.6, 1);
-    for (const p of tambahan.lantai) isi(p, 5); for (const p of this.poligon) isi(p.p, 2);
+    const kena = p => { let a = 1e9, b = -1e9, d = 1e9, e = -1e9; for (const [x, z] of p) { a = Math.min(a, x); b = Math.max(b, x); d = Math.min(d, z); e = Math.max(e, z); } return a < x1 + 5 && b > x0 - 5 && d < z1 + 5 && e > z0 - 5; };
+    for (const s of this.data.sawah) if (kena(s)) isi(s, 4); for (const s of this.data.kolam) if (kena(s)) isi(s, 3);
+    for (const a of this.data.air) if (kena(a.p)) garis(a.p, a.besar ? 7 : 4.4, 3);
+    for (const j of this.jalan) if (kena(j.p)) garis(j.p, j.l + 0.6, 1);
+    for (const p of tambahan.lantai) isi(p, 5); for (const p of this.poligon) if (kena(p.p)) isi(p.p, 2);
     const px = g.getImageData(0, 0, w, h).data, m = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) m[i] = Math.round(px[i * 4] / 40);
-    Object.assign(this, { mw: w, mh: h, m });
+    Object.assign(B, { mw: w, mh: h, m }); }
   }
-  kode(x, z) { const i = Math.floor((x - this.kotak[0]) * 2), j = Math.floor((z - this.kotak[2]) * 2); return i < 0 || j < 0 || i >= this.mw || j >= this.mh ? 0 : this.m[j * this.mw + i]; }
-  tandai(x, z, k) { const i = Math.floor((x - this.kotak[0]) * 2), j = Math.floor((z - this.kotak[2]) * 2); if (i >= 0 && j >= 0 && i < this.mw && j < this.mh) this.m[j * this.mw + i] = k; } // 6 halaman, 7 teras
-  dalam(x, z, t = 0) { const k = this.kotak; return x > k[0] + t && x < k[1] - t && z > k[2] + t && z < k[3] - t; }
+  di(x, z) { for (const b of this.blok) if (x >= b.k[0] && x < b.k[1] && z >= b.k[2] && z < b.k[3]) return b; return null; }
+  kode(x, z) { const b = this.di(x, z); if (!b) return 0; const i = Math.floor((x - b.k[0]) * 2), j = Math.floor((z - b.k[2]) * 2); return b.m[j * b.mw + i] ?? 0; }
+  tandai(x, z, k) { const b = this.di(x, z); if (b) b.m[Math.floor((z - b.k[2]) * 2) * b.mw + Math.floor((x - b.k[0]) * 2)] = k; } // 6 halaman, 7 teras
+  dalam(x, z, t = 0) { return this.blok.some(({ k }) => x > k[0] + t && x < k[1] - t && z > k[2] + t && z < k[3] - t); }
+  acakBlok(A, t) { let s = A() * this.luas * 784000; for (const { k } of this.blok) { const l = (k[1] - k[0]) * (k[3] - k[2]); if (s < l) return [k[0] + t + A() * (k[1] - k[0] - 2 * t), k[2] + t + A() * (k[3] - k[2] - 2 * t)]; s -= l; } const k = this.blok[0].k; return [(k[0] + k[1]) / 2, (k[2] + k[3]) / 2]; }
   lapang(x, z, r) { for (let i = 0; i < 8; i++) if (this.kode(x + Math.cos(i * 0.785) * r, z + Math.sin(i * 0.785) * r)) return false; return !this.kode(x, z); }
 
   // ---------- Tabrakan memakai garis denah ----------
@@ -55,8 +56,8 @@ export class Jogja {
   benda(c, jenis, x, y, z, r = 0, s = [1, 1, 1], warna = null) { if (!c.ins.has(jenis)) c.ins.set(jenis, []); c.ins.get(jenis).push([x, y, z, r, s, warna]); }
 
   // ---------- Satu bangunan dari denahnya ----------
-  bangunan([jenis, lantaiPeta, ...xy]) {
-    const A = this.acak, P = this.titik(xy, 0), y0 = this.DASAR, n = P.length; let luas = 0, cx = 0, cz = 0; for (let i = 0; i < n; i++) { const [a, b] = P[i], [c, d] = P[(i + 1) % n]; luas += a * d - c * b; cx += a / n; cz += b / n; } luas = Math.abs(luas) / 2;
+  bangunan({ j: jenis, n: lantaiPeta, p: P }) {
+    const A = this.acak, y0 = this.DASAR, n = P.length; let luas = 0, cx = 0, cz = 0; for (let i = 0; i < n; i++) { const [a, b] = P[i], [c, d] = P[(i + 1) % n]; luas += a * d - c * b; cx += a / n; cz += b / n; } luas = Math.abs(luas) / 2;
     const c = this.sel(cx, cz);
     // Kotak terkecil yang membungkus denah
     let obb = null; for (let i = 0; i < n; i++) { const [a, b] = P[i], [e, f] = P[(i + 1) % n], l = Math.hypot(e - a, f - b) || 1, ux = (e - a) / l, uz = (f - b) / l; let p0 = 1e9, p1 = -1e9, q0 = 1e9, q1 = -1e9; for (const [x, z] of P) { const p = x * ux + z * uz, q = -x * uz + z * ux; p0 = Math.min(p0, p); p1 = Math.max(p1, p); q0 = Math.min(q0, q); q1 = Math.max(q1, q); } const L = (p1 - p0) * (q1 - q0); if (!obb || L < obb.L) obb = { L, ux, uz, p: (p0 + p1) / 2, q: (q0 + q1) / 2, a: (p1 - p0) / 2, b: (q1 - q0) / 2 }; }
@@ -156,16 +157,16 @@ export class Jogja {
     for (const j of K(0, 1)) { strip(j.p, 0, 3, 4.5, 0.13, D + 0.082); for (const s of [-1, 1]) strip(j.p, s * (j.l / 2 - 0.25), 60, 0, 0.12, D + 0.082); } for (const j of K(3)) strip(j.p, 0, 2, 3, 0.11, D + 0.074);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(cat, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#efede6', roughness: 0.8, side: THREE.DoubleSide })); m.receiveShadow = true; this.adegan.add(m);
     // Sungai dan selokan: tanggul beton dengan air di tengah
-    const air = this.data.air.map(a => ({ p: this.titik(a, 1), l: a[0] ? 7 : 4.4 })); for (const s of [[7, 5.2], [4.4, 3.1]]) { const d = air.filter(a => a.l === s[0]); this.pita(d, D + 0.02, M('#cfc9bb', T.beton), s[0]); this.pita(d, D + 0.026, this.airM ??= new THREE.MeshStandardMaterial({ color: '#3d5750', roughness: 0.07, metalness: 0.35, normalMap: T.plester.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), side: THREE.DoubleSide }), s[1]); }
+    const air = this.data.air.map(a => ({ p: a.p, l: a.besar ? 7 : 4.4 })); for (const s of [[7, 5.2], [4.4, 3.1]]) { const d = air.filter(a => a.l === s[0]); this.pita(d, D + 0.02, M('#cfc9bb', T.beton), s[0]); this.pita(d, D + 0.026, this.airM ??= new THREE.MeshStandardMaterial({ color: '#3d5750', roughness: 0.07, metalness: 0.35, normalMap: T.plester.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), side: THREE.DoubleSide }), s[1]); }
   }
   tanah() { // Warna tanah dilukis dari peta: rumput, tanah di sekitar rumah, sawah
-    const [x0, x1, z0, z1] = this.kotak, n = this.sentuh ? 1024 : 2048, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), sx = n / (x1 - x0), sz = n / (z1 - z0), A = this.acak; g.setTransform(sx, 0, 0, sz, -x0 * sx, -z0 * sz); g.fillStyle = '#76893f'; g.fillRect(x0, z0, x1 - x0, z1 - z0);
-    for (let i = 0; i < 900; i++) { const x = x0 + A() * (x1 - x0), z = z0 + A() * (z1 - z0), r = 6 + A() * 26, q = g.createRadialGradient(x, z, 0, x, z, r); const w = ['98,124,48', '142,140,74', '84,114,44', '128,132,64'][A() * 4 | 0]; q.addColorStop(0, `rgba(${w},.5)`); q.addColorStop(1, `rgba(${w},0)`); g.fillStyle = q; g.fillRect(x - r, z - r, r * 2, r * 2); }
-    const jalur = p => { g.beginPath(); p.forEach(([x, z], i) => i ? g.lineTo(x, z) : g.moveTo(x, z)); }; for (const s of this.data.sawah) { jalur(this.titik(s, 0)); g.closePath(); g.fillStyle = '#7fa03e'; g.fill(); }
-    for (let i = 0; i < 520; i++) { const x = x0 + A() * (x1 - x0), z = z0 + A() * (z1 - z0); if (this.kode(x, z)) continue; const l = 5 + A() * 13, t = 4 + A() * 9, u = Math.sin(x * 0.01) * 0.6 + Math.round(A() * 2) * 1.57; g.save(); g.translate(x, z); g.rotate(u); const w = ['126,98,62', '148,124,78', '92,112,46', '112,128,52'][A() * 4 | 0]; g.fillStyle = `rgba(${w},.5)`; g.fillRect(-l / 2, -t / 2, l, t); g.fillStyle = `rgba(70,96,36,.42)`; for (let q = -t / 2 + 0.5; q < t / 2; q += 1.1) g.fillRect(-l / 2 + 0.4, q, l - 0.8, 0.5); g.restore(); }
-    g.lineJoin = g.lineCap = 'round'; for (const [l, a] of [[9, 0.18], [5.5, 0.28], [2.6, 0.45]]) { g.strokeStyle = g.fillStyle = `rgba(176,152,116,${a})`; for (const { p } of this.poligon) { jalur(p); g.closePath(); g.lineWidth = l; g.stroke(); g.fill(); } } for (const j of this.jalan) { jalur(j.p); g.lineWidth = j.l + 2.4; g.strokeStyle = 'rgba(168,148,114,.6)'; g.stroke(); }
+    for (const { k: [x0, x1, z0, z1] } of this.blok) { const bagi = (x1 - x0) * (z1 - z0) / 784000, n = Math.min(2048, Math.round(Math.max(x1 - x0, z1 - z0) * (this.sentuh ? 1.8 : 3.4) / 64) * 64), c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), sx = n / (x1 - x0), sz = n / (z1 - z0), A = this.acak; g.setTransform(sx, 0, 0, sz, -x0 * sx, -z0 * sz); g.fillStyle = '#76893f'; g.fillRect(x0, z0, x1 - x0, z1 - z0);
+    for (let i = 0; i < 900 * bagi; i++) { const x = x0 + A() * (x1 - x0), z = z0 + A() * (z1 - z0), r = 6 + A() * 26, q = g.createRadialGradient(x, z, 0, x, z, r); const w = ['98,124,48', '142,140,74', '84,114,44', '128,132,64'][A() * 4 | 0]; q.addColorStop(0, `rgba(${w},.5)`); q.addColorStop(1, `rgba(${w},0)`); g.fillStyle = q; g.fillRect(x - r, z - r, r * 2, r * 2); }
+    const jalur = p => { g.beginPath(); p.forEach(([x, z], i) => i ? g.lineTo(x, z) : g.moveTo(x, z)); }; for (const [l, w] of [[this.data.sawah, '#7fa03e'], [this.data.kolam, '#4f7280']]) for (const s of l) { jalur(s); g.closePath(); g.fillStyle = w; g.fill(); }
+    for (let i = 0; i < 520 * bagi; i++) { const x = x0 + A() * (x1 - x0), z = z0 + A() * (z1 - z0); if (this.kode(x, z)) continue; const l = 5 + A() * 13, t = 4 + A() * 9, u = Math.sin(x * 0.01) * 0.6 + Math.round(A() * 2) * 1.57; g.save(); g.translate(x, z); g.rotate(u); const w = ['126,98,62', '148,124,78', '92,112,46', '112,128,52'][A() * 4 | 0]; g.fillStyle = `rgba(${w},.5)`; g.fillRect(-l / 2, -t / 2, l, t); g.fillStyle = `rgba(70,96,36,.42)`; for (let q = -t / 2 + 0.5; q < t / 2; q += 1.1) g.fillRect(-l / 2 + 0.4, q, l - 0.8, 0.5); g.restore(); }
+    g.lineJoin = g.lineCap = 'round'; for (const [l, a] of [[9, 0.18], [5.5, 0.28], [2.6, 0.45]]) { g.strokeStyle = g.fillStyle = `rgba(176,152,116,${a})`; for (const { p } of this.poligon) { if (p[0][0] < x0 - 60 || p[0][0] > x1 + 60 || p[0][1] < z0 - 60 || p[0][1] > z1 + 60) continue; jalur(p); g.closePath(); g.lineWidth = l; g.stroke(); g.fill(); } } for (const j of this.jalan) { jalur(j.p); g.lineWidth = j.l + 2.4; g.strokeStyle = 'rgba(168,148,114,.6)'; g.stroke(); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.flipY = false; const G = new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, this.DASAR, (z0 + z1) / 2), nr = this.T.rumput.normalMap.clone(), rr = this.T.rumput.roughnessMap.clone(); for (const q of [nr, rr]) { q.repeat.set((x1 - x0) / 2.6, (z1 - z0) / 2.6); q.needsUpdate = true; }
-    const uv = G.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); const m = new THREE.Mesh(G, nyata(new THREE.MeshStandardMaterial({ map: t, normalMap: nr, roughnessMap: rr, roughness: 1 }), 'tanah')); m.receiveShadow = true; this.adegan.add(m);
+    const uv = G.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i)); const m = new THREE.Mesh(G, nyata(new THREE.MeshStandardMaterial({ map: t, normalMap: nr, roughnessMap: rr, roughness: 1 }), 'tanah')); m.material.userData.milik = true; m.receiveShadow = true; this.adegan.add(m); }
   }
 
   // ---------- Benda berulang ----------
@@ -221,20 +222,20 @@ export class Jogja {
 
   // Tiang listrik di sepanjang jalan kampung, dengan kabel. Di depan kos dikosongkan supaya tidak menghalangi kamera.
   tiang() {
-    const kabel = []; for (const j of this.jalan) { if (![3, 4, 5].includes(j.k)) continue; let s = 12, lama = null; for (let i = 1; i < j.p.length; i++) { const [a, b] = j.p[i - 1], [x, z] = j.p[i], l = Math.hypot(x - a, z - b), ux = (x - a) / l, uz = (z - b) / l; for (; s < l; s += 30) { const d = j.l / 2 + 0.7, px = a + ux * s - uz * d, pz = b + uz * s + ux * d, k = this.kode(px, pz); if (k === 2 || k === 1 || k === 3 || Math.hypot(px - 525, pz - 392) < 12) { lama = null; continue; } const r = Math.atan2(uz, -ux); this.benda(this.sel(px, pz), 'tiangListrik', px, this.DASAR, pz, r); this.lampu.push([px + Math.sin(r) * 1.7, this.DASAR + 5.1, pz + Math.cos(r) * 1.7]); this.bulat.push([px, pz, 0.16]); const kini = [px, this.DASAR + 7.05, pz, Math.cos(r) * 0.55, -Math.sin(r) * 0.55]; if (lama && Math.hypot(lama[0] - px, lama[2] - pz) < 45) for (const o of [-1, 1]) { let q = null; for (let f = 0; f <= 6; f++) { const t = f / 6, v = [lama[0] + (px - lama[0]) * t + (lama[3] + (kini[3] - lama[3]) * t) * o, lama[1] - Math.sin(t * Math.PI) * 0.8, lama[2] + (pz - lama[2]) * t + (lama[4] + (kini[4] - lama[4]) * t) * o]; if (q) kabel.push(...q, ...v); q = v; } } lama = kini; } s -= l; } }
+    const kabel = []; for (const j of this.jalan) { if (![3, 4, 5].includes(j.k)) continue; let s = 12, lama = null; for (let i = 1; i < j.p.length; i++) { const [a, b] = j.p[i - 1], [x, z] = j.p[i], l = Math.hypot(x - a, z - b), ux = (x - a) / l, uz = (z - b) / l; for (; s < l; s += 30) { const d = j.l / 2 + 0.7, px = a + ux * s - uz * d, pz = b + uz * s + ux * d, k = this.kode(px, pz); if (k === 2 || k === 1 || k === 3 || this.bebasTiang?.some(([a, b]) => Math.hypot(px - a, pz - b) < 12)) { lama = null; continue; } const r = Math.atan2(uz, -ux); this.benda(this.sel(px, pz), 'tiangListrik', px, this.DASAR, pz, r); this.lampu.push([px + Math.sin(r) * 1.7, this.DASAR + 5.1, pz + Math.cos(r) * 1.7]); this.bulat.push([px, pz, 0.16]); const kini = [px, this.DASAR + 7.05, pz, Math.cos(r) * 0.55, -Math.sin(r) * 0.55]; if (lama && Math.hypot(lama[0] - px, lama[2] - pz) < 45) for (const o of [-1, 1]) { let q = null; for (let f = 0; f <= 6; f++) { const t = f / 6, v = [lama[0] + (px - lama[0]) * t + (lama[3] + (kini[3] - lama[3]) * t) * o, lama[1] - Math.sin(t * Math.PI) * 0.8, lama[2] + (pz - lama[2]) * t + (lama[4] + (kini[4] - lama[4]) * t) * o]; if (q) kabel.push(...q, ...v); q = v; } } lama = kini; } s -= l; } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(kabel, 3)); this.adegan.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#30363a' })));
   }
   pohon() { // Titik pohon dari peta, ditambah pohon di lahan kosong
-    const T = this.data.pohon, p = [], A = this.acak, k = this.kotak; for (let i = 0; i < T.length; i += 2) { const x = this.OX + T[i] / 10, z = this.OZ + T[i + 1] / 10; if (![1, 2, 3].includes(this.kode(x, z))) p.push({ x, z, s: 0.85 + A() * 0.4 }); }
-    const n = this.sentuh ? 420 : 760; for (let i = 0; i < 9000 && p.length < n; i++) { const x = k[0] + 6 + A() * (k[1] - k[0] - 12), z = k[2] + 6 + A() * (k[3] - k[2] - 12); if (this.lapang(x, z, 2.2) && this.kode(x, z) === 0 && (A() < 0.35 || Math.sin(x * 0.021) + Math.cos(z * 0.026 + x * 0.008) > 0.35)) p.push({ x, z, s: 0.75 + A() * 0.7 }); } return p;
+    const p = [], A = this.acak; for (const [x, z] of this.data.pohon) { if (![1, 2, 3].includes(this.kode(x, z))) p.push({ x, z, s: 0.85 + A() * 0.4 }); }
+    const n = p.length + (this.sentuh ? 420 : 760) * this.luas; for (let i = 0; i < 9000 * this.luas && p.length < n; i++) { const [x, z] = this.acakBlok(A, 6); if (this.lapang(x, z, 2.2) && this.kode(x, z) === 0 && (A() < 0.35 || Math.sin(x * 0.021) + Math.cos(z * 0.026 + x * 0.008) > 0.35)) p.push({ x, z, s: 0.75 + A() * 0.7 }); } return p;
   }
   kebunKosong() { // lahan kosong diisi rumpun pisang, perdu, dan kelapa supaya tidak seperti lapangan bola
-    const G = this.acak2, k = this.kotak, n = this.sentuh ? 260 : 520; let a = 0; for (let i = 0; i < 9000 && a < n; i++) { const x = k[0] + 5 + G() * (k[1] - k[0] - 10), z = k[2] + 5 + G() * (k[3] - k[2] - 10); if (this.kode(x, z) || !this.lapang(x, z, 1.6) || Math.sin(x * 0.034 + 1) + Math.cos(z * 0.03 - x * 0.012) < -0.5) continue; a++; const j = G();
+    const G = this.acak2, n = (this.sentuh ? 260 : 520) * this.luas; let a = 0; for (let i = 0; i < 9000 * this.luas && a < n; i++) { const [x, z] = this.acakBlok(G, 5); if (this.kode(x, z) || !this.lapang(x, z, 1.6) || Math.sin(x * 0.034 + 1) + Math.cos(z * 0.03 - x * 0.012) < -0.5) continue; a++; const j = G();
       if (j < 0.2) for (let q = 0; q < 2 + G() * 4; q++) this.pisangH.push([x + (G() - 0.5) * 3, z + (G() - 0.5) * 3]); else if (j < 0.26) this.kelapa.push([x, z, 0.85 + G() * 0.4, G() * 6.28]); else for (let q = 0; q < 2 + G() * 4; q++) this.semakH.push([x + (G() - 0.5) * 5, this.DASAR, z + (G() - 0.5) * 5, 0.35 + G() * 0.7]); }
   }
   bangun(tambahan) {
     this.parkir = []; this.batang = {}; this.bulat = [];
-    const sudah = this.poligon.length; for (const b of this.data.bangunan) this.poligon.push({ p: this.titik(b, 2), tinggi: 0 }); this.topeng(tambahan); this.tanah(); this.poligon.length = sudah; // denah dulu untuk topeng, lalu didaftarkan satu per satu
+    const sudah = this.poligon.length; for (const b of this.data.bangunan) this.poligon.push({ p: b.p, tinggi: 0 }); this.topeng(tambahan); this.tanah(); this.poligon.length = sudah; // denah dulu untuk topeng, lalu didaftarkan satu per satu
     for (const b of this.data.bangunan) this.bangunan(b); this.permukaan(); this.tiang(); this.kebunKosong(); this.selesai();
   }
   jauhDekat(x, z, r) { for (const g of this.grup) { const d = Math.hypot(g.userData.x - x, g.userData.z - z); g.visible = d < r; if (g.visible && g.userData.kecil) { const k = d < 135; if (g.userData.k !== k) { g.userData.k = k; for (const m of g.userData.kecil) m.visible = k; } } } }

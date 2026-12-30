@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Jejak</title>
-<meta name="claude:search" content="Pembuat video perjalanan hidup dalam dunia 3D. Pilih beberapa bangunan di peta sekitar kampus UTY di Sleman, Yogyakarta, lihat pratinjaunya, ketuk tulisan untuk mengubahnya, lalu simpan sebagai video MP4 tegak untuk Story atau Reels. Tampilan senja keemasan dengan atap genteng merah. Nama lain: Jejak Wahyu, travel map video, life timeline.">
+<meta name="claude:search" content="Pembuat video perjalanan hidup dalam dunia 3D. Pilih beberapa bangunan di peta Jogja, dari Sleman sampai Bantul, lihat pratinjaunya, ketuk tulisan untuk mengubahnya, lalu simpan sebagai video MP4 tegak untuk Story atau Reels. Tampilan senja keemasan dengan atap genteng merah. Nama lain: Jejak Wahyu, travel map video, life timeline.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#34110d">
 <link rel="preload" href="pj.woff2" as="font" type="font/woff2" crossorigin>
@@ -49,7 +49,7 @@ label.isian{display:block;font-size:14px;font-weight:700;color:var(--redup)}labe
     <h1>Tempat-tempat dalam hidupmu, jadi satu video</h1>
     <p>Pilih kos, kampus, atau warung langganan di peta. Dunia 3D dan gerak kameranya dibuat otomatis, pas untuk Story.</p>
     <div class="aksi"><button class="utama" id="mulai">Buat jejakmu</button><button class="polos" id="lihatWahyu">Lihat Jejak Wahyu</button></div>
-    <small>Gratis dan tanpa akun. Sementara ini baru untuk daerah sekitar kampus UTY, Sleman.</small>
+    <small>Gratis dan tanpa akun. Sementara ini baru untuk Kota Jogja dan sekitarnya.</small>
   </div>
 </section>
 
@@ -71,10 +71,10 @@ label.isian{display:block;font-size:14px;font-weight:700;color:var(--redup)}labe
 </style>
 <section id="peta" hidden>
   <canvas id="kPeta" tabindex="0" role="application" aria-label="Peta. Geser dengan panah, perbesar dengan tambah dan kurang, pilih bangunan di tengah dengan Enter."></canvas>
-  <div class="atas"><button class="bulat" id="kePembuka" aria-label="Kembali ke awal"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cari"><input type="search" id="cari" placeholder="Cari tempat umum" autocomplete="off" aria-label="Cari tempat umum"><ul id="hasilCari" hidden></ul></div></div>
+  <div class="atas"><button class="bulat" id="kePembuka" aria-label="Kembali ke awal"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="cari"><input type="search" id="cari" placeholder="Cari kampus, pasar, kampung" autocomplete="off" aria-label="Cari tempat umum"><ul id="hasilCari" hidden></ul></div></div>
   <div class="zum"><button class="bulat" id="zTambah" aria-label="Perbesar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="bulat" id="zKurang" aria-label="Perkecil"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
   <div class="lembar">
-    <h2 id="jPeta">Ketuk bangunan yang punya cerita</h2><p class="ket" id="kPilih" aria-live="polite">Pilih 2 sampai 6, urut dari yang pertama kamu tempati.</p>
+    <h2 id="jPeta">Ketuk bangunan yang punya cerita</h2><p class="ket" id="kPilih" aria-live="polite">Cari namanya, atau perbesar petanya lalu ketuk bangunannya.</p>
     <ul id="daftar"></ul>
     <div id="cepat" hidden><p>Ini tempat apa?</p><div></div></div>
     <button class="utama" id="lanjut" disabled>Lihat videonya</button>
@@ -98,7 +98,7 @@ label.isian{display:block;font-size:14px;font-weight:700;color:var(--redup)}labe
 </style>
 <section id="film" hidden>
   <div class="bar"><button class="bulat" id="kePeta" aria-label="Kembali ke peta"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span class="judul" id="jFilm">Pratinjau</span><span class="bulat" aria-hidden="true"></span></div>
-  <div class="panggung"><div id="bingkai"><canvas id="kFilm" width="432" height="768"></canvas><button id="tekan" aria-label="Putar atau jeda"></button><button id="sunting" hidden aria-label="Ubah tulisan ini"><i><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></i></button><div id="muat"><span id="muatKet">Membangun kampungnya</span><div class="rel"><i id="muatRel"></i></div></div></div></div>
+  <div class="panggung"><div id="bingkai"><canvas id="kFilm" width="432" height="768"></canvas><button id="tekan" aria-label="Putar atau jeda"></button><button id="sunting" hidden aria-label="Ubah tulisan ini"><i><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></i></button><div id="muat"><span id="muatKet">Menyiapkan dunia 3D</span><div class="rel"><i id="muatRel"></i></div></div></div></div>
   <div class="kendali" id="kendali">
     <div class="waktu"><button class="bulat" id="putar" aria-label="Jeda"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button><input type="range" id="geser" min="0" max="1000" value="0" aria-label="Posisi video"></div>
     <p id="petunjuk">Ketuk tulisan di video untuk mengubahnya</p>
