@@ -4,7 +4,7 @@
 
 Web untuk mengubah tempat-tempat dalam hidupmu menjadi video tegak 9:16. Pilih 2 sampai 6 bangunan di peta, dunia 3D dan gerak kameranya dibuat otomatis, lalu simpan sebagai MP4 untuk Story atau Reels.
 
-Petanya mencakup Kota Yogyakarta dan sekitarnya, kira-kira 10 x 11 km dari Sleman sampai Bantul: 305 ribu bangunan, 31 ribu ruas jalan, dan 5 ribu nama tempat yang bisa dicari.
+Petanya mencakup Kota Yogyakarta dan sekitarnya, kira-kira 10 x 11 km dari Sleman sampai Bantul: 305 ribu bangunan, 31 ribu ruas jalan, serta 8 ribu nama tempat dan jalan yang bisa dicari. Pencariannya memaklumi salah ketik dan singkatan, mendahulukan yang dekat, dan menerima koordinat dari Google Maps.
 
 ## Yang menarik di dalamnya
 

@@ -287,6 +287,16 @@ def main(sumber, tujuan):
     for P, t in sorted(B.b, key=lambda v: -abs(luas(v[0]))):
         if 'name' in t: catat(t['name'], t, *tengah(P), 2 if abs(luas(P)) > 600 else 1)
     for (x, z), t in B.p: catat(t['name'], t, x, z, 3 if t.get('place') in ('village', 'suburb', 'town') or t.get('railway') == 'station' else 1)
+    # Nama jalan: satu titik di ruas terpanjang, diulang tiap 2 km untuk jalan yang panjang
+    ruas = collections.defaultdict(list)
+    for P, t in B.j:
+        n = t.get('name', '').strip()
+        if 3 < len(n) < 50 and re.search(r'[A-Za-z]{3}', n) and not PRIBADI.search(n): ruas[n].append((sum(math.dist(a, b) for a, b in zip(P, P[1:])), P))
+    for n, l in ruas.items():
+        pakai_ = []
+        for L, P in sorted(l, key=lambda v: -v[0]):
+            x, z = P[len(P) // 2]
+            if all(math.hypot(x - a, z - b) > 20000 for a, b in pakai_): pakai_.append((x, z)); tempat.append([n, 'Jalan', round(x / 10), round(z / 10), 0])
     for (i, j), d in rinci.items(): tulis(f'r_{i}_{j}.json', d)
     for (i, j), d in kasar.items(): tulis(f'k_{i}_{j}.json', d)
     for (i, j), d in biner.items(): open(os.path.join(tujuan, f'k_{i}_{j}.bin'), 'wb').write(d)
