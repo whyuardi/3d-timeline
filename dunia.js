@@ -417,6 +417,8 @@ let aturParkir = () => {}, lalin = () => [];
   const lin = jalurKendaraan(J.jalan.filter(j => j.k <= 4 && j.p.length > 1), nJ, acak); lalin = (t, p) => { let n = 0; for (const [x, z, r] of diam) m.taruh(n++, x, DASAR + 0.04, z, r); const dekat = [];
     for (const c of lin) { if (c.sembunyi) continue; const s = ((c.s0 + c.v * t) % c.L + c.L) % c.L, a = titikJalur(c, s - 1.4), b = titikJalur(c, s + 1.4), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, hx = (b[0] - a[0]) / l, hz = (b[1] - a[1]) / l, x = (a[0] + b[0]) / 2 - hz * c.g, z = (a[1] + b[1]) / 2 + hx * c.g, d = Math.hypot(x - p.x, z - p.z); if (d > 420) continue; m.taruh(n++, x, DASAR + 0.075, z, Math.atan2(-hz, hx), Math.max(0.01, Math.min(1, s / 4, (c.L - s) / 4))); dekat.push([d, x, z, hx, hz]); }
     m.kirim(n); return dekat.sort((a, b) => a[0] - b[0]); };
+  // Untuk suara: mobil dalam 90 m dari kamera
+  D.dengarMobil = (t, p) => lin.flatMap((c, i) => { if (c.sembunyi) return []; const [x, z] = titikJalur(c, ((c.s0 + c.v * t) % c.L + c.L) % c.L); return Math.hypot(x - p.x, z - p.z) < 90 ? [[i, x, z, c.v]] : []; });
   // Mobil yang akan menutupi bangunan pilihan saat kameranya di tepi jalan tidak ikut lewat
   D.sepikan = (R, kamera) => { for (const c of lin) c.sembunyi = false; for (const s of R.S) if (s.rendah) for (let t = s.a - 0.7; t < s.b + 0.3; t += 0.12) { const { p, arah: a } = kamera(R, t); for (const c of lin) { if (c.sembunyi) continue; const [x, z] = titikJalur(c, ((c.s0 + c.v * t) % c.L + c.L) % c.L), dx = x - p.x, dz = z - p.z, u = dx * a.x + dz * a.z, v = Math.abs(dx * a.z - dz * a.x); if (u > -3 && u < 11 && v < 3 + Math.max(0, u) * 0.45) c.sembunyi = true; } } }; }
 

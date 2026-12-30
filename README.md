@@ -10,6 +10,7 @@ Petanya mencakup Kota Yogyakarta dan sekitarnya, kira-kira 10 x 11 km dari Slema
 
 - **Tanpa server.** Pratinjau, render, dan kompresi MP4 berjalan di perangkat pengguna (WebGL2 + WebCodecs). Tidak ada akun, dan foto tidak pernah diunggah.
 - **Jalan basah yang memantul.** Genangan, riak hujan, dan pantulan jalan dihitung langsung (`basah.js`): dunia digambar sekali lagi dari kamera yang dicerminkan, lalu makin kabur makin jauh bendanya. Tiap lampu berpendar di udara lembap menurut jarak sinar pandang ke lampunya.
+- **Suara dari kode.** Hujan, angin gerak kamera, mobil lewat, satwa, dan nada saat tiba dihitung di browser tanpa rekaman (`suara.js`), mengikuti posisi kamera dan mobil. Masuk ke MP4 sebagai AAC; browser tanpa pengode AAC memakai FFmpeg versi WASM.
 - **Mutu mengikuti perangkat.** Saat membuat video, tiap gambar dirata-rata dari 1 sampai 6 sampel, tergantung kecepatan HP atau laptopnya.
 - **Kamera otomatis.** Untuk tiap bangunan, `jalur.js` mencari tempat berdiri sejajar mata di tepi jalan sekitarnya: tidak terhalang tembok, pagar, pohon, atau tiang, papan namanya terlihat, dan ada jalan basah di depannya. Kalau tidak ada, kamera naik dan memilih dari 720 posisi di atas atap. Rutenya dihitung dengan Dijkstra di atas data jalan OpenStreetMap.
 - **Kampung dari denah asli.** Denah bangunan dan jalan berasal dari OpenStreetMap. Atap, jendela, teras, dan pagar dibuat prosedural.
@@ -51,6 +52,8 @@ Titik nol koordinat ada di bagian atas skrip. Nama yang tampak seperti hunian pr
 | `spbu.js` | SPBU versi dekat, dipakai kalau SPBU-nya dipilih |
 | `mpv.js` | Mobil, bentuknya dari fungsi jarak tanpa berkas model |
 | `basah.js` | Jalan basah, pantulan, dan gerimis |
+| `suara.js` | Suara video dan pemutar pratinjau |
+| `aac-cadangan.js` | Pengode AAC cadangan (LGPL), dimuat hanya kalau perlu |
 | `ringan.js` | Kota versi ringan di luar kawasan rinci |
 | `peta/` | Data peta hasil olahan dari OpenStreetMap |
 | `alat/olah_peta.py` | Mengubah berkas `.osm.pbf` menjadi isi `peta/` |

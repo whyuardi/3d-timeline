@@ -1,6 +1,6 @@
 JEJAK
 
-Kode aplikasi (app.js, peta.js, jalur.js, film.js, suasana.js, tulis.js, video.js, dunia.js, jogja.js, alam.js, efek.js, pbr.js, kota.js, ikon.js, ringan.js, basah.js, mpv.js, spbu.js, alat/olah_peta.py, hiasan.js, motor.js, orang.js, karakter.js): Ardhiansyah Wahyu Setyadi, 2026.
+Kode aplikasi (app.js, peta.js, jalur.js, film.js, suasana.js, tulis.js, video.js, dunia.js, jogja.js, alam.js, efek.js, pbr.js, kota.js, ikon.js, ringan.js, basah.js, mpv.js, spbu.js, suara.js, alat/olah_peta.py, hiasan.js, motor.js, orang.js, karakter.js): Ardhiansyah Wahyu Setyadi, 2026.
 
 Data peta (seluruh isi folder peta): (c) OpenStreetMap contributors, Open Database License (ODbL) 1.0.
 https://www.openstreetmap.org/copyright
@@ -8,6 +8,8 @@ Turunan data ini tetap berlisensi ODbL. Tulisan "Peta (c) OpenStreetMap contribu
 
 three.js 0.170.0: MIT, https://github.com/mrdoob/three.js
 mp4-muxer 5.2.2 (mp4-muxer.js): MIT, (c) Vanilagy, https://github.com/Vanilagy/mp4-muxer
+aac-cadangan.js: libavcodec dari FFmpeg, LGPL 2.1 atau lebih baru (teks lengkap di lisensi-lgpl-2.1.txt), dengan penghubung MPL 2.0 (c) Vanilagy. Diambil dari paket npm @mediabunny/aac-encoder 1.66.8; sumber dan cara membangunnya: https://github.com/Vanilagy/mediabunny/tree/main/packages/aac-encoder dan https://github.com/FFmpeg/FFmpeg
+Suara video (suara.js): dihitung dari kode, tanpa rekaman pihak lain.
 Plus Jakarta Sans (pj.woff2): SIL Open Font License 1.1, Tokotype
 Karakter "Jejak Wahyu" (kar/tokoh.json): data MakeHuman (CC0), disusun dengan Ara 3D Gen. Sebagian animasi dari mocap.cs.cmu.edu, dibuat dengan dana NSF EIA-0196217.
 Foto aspal, rumput, dan tanah: Poly Haven (CC0)
