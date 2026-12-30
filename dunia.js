@@ -86,8 +86,8 @@ function gunung(x, z, R, H, k) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   const N = g.attributes.normal, v = new THREE.Vector3();
   for (let i = 0; i < N.count; i++) { const t = jepit((pos[i * 3 + 1] + 6) / H, 0, 1); v.fromBufferAttribute(N, i);
-    c.copy(bawah).lerp(tengah, halus(t, 0.02, 0.35)).lerp(atas, halus(t, 0.5, 0.95)); c.multiplyScalar(0.74 + 0.42 * Math.max(0, v.dot(normalArah))); { const r = Math.floor(i / (na + 1)) / nr, a = i % (na + 1) / na * 6.28319, h = Math.sin(a * 61 + r * 70) * Math.sin(a * 37 - r * 90 + 2) + 0.6 * Math.sin(a * 140 + r * 33); c.multiplyScalar(1 + 0.05 * h); } c.lerp(KABUT, 0.34 + 0.5 * (1 - halus(t, 0, 0.45))); w.push(c.r, c.g, c.b); }
-  g.setAttribute('color', new THREE.Float32BufferAttribute(w, 3));
+    c.copy(bawah).lerp(tengah, halus(t, 0.02, 0.35)).lerp(atas, halus(t, 0.5, 0.95)); c.multiplyScalar(0.74 + 0.42 * Math.max(0, v.dot(normalArah))); { const r = Math.floor(i / (na + 1)) / nr, a = i % (na + 1) / na * 6.28319, h = Math.sin(a * 61 + r * 70) * Math.sin(a * 37 - r * 90 + 2) + 0.6 * Math.sin(a * 140 + r * 33); c.multiplyScalar(1 + 0.05 * h); } c.lerp(KABUT, 0.34 + 0.5 * (1 - halus(t, 0, 0.45))); w.push(c.r, c.g, c.b, halus(t, 0.01, 0.2)); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(w, 4)); // kaki gunung memudar ke kabut
   const m = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide, transparent: true }); gunungMat.push(m); m.userData.merapi = k > 5; const o = new THREE.Mesh(g, m); o.renderOrder = -1; merapi.add(o);
 }
 const merapi = new THREE.Group(); adegan.add(merapi); // Sumbing dan Sindoro di Temanggung, Merapi di utara Jogja
@@ -102,7 +102,7 @@ siapkanFoto(); await gambarSiap; GENTENG.color.multiply(new THREE.Color(0.86, 0.
 const tetap = new Set([PAVING, GENTENG, LAMPU, kaca, BAN, KROM, KACAM, REM, LAMPUM]), D = { THREE, mesin, adegan: panggung, kamera, surya, kubah, ARAH, T, LAMPU, REM, LAMPUM, kaca, merapi, siluet, gunungMat, angin, bahan, DASAR };
 let isiLama = null;
 D.bangun = async (kota, lapor = () => {}) => {
-if (isiLama) { panggung.remove(isiLama); isiLama.traverse(o => { if (!mobil?.geo.has(o.geometry)) o.geometry?.dispose(); o.dispose?.(); for (const m of [o.material, o.customDepthMaterial].flat()) if (m && !tetap.has(m) && !mobil?.semua.includes(m)) { for (const n of ['map', 'normalMap', 'roughnessMap', 'emissiveMap', 'alphaMap']) m[n]?.dispose(); m.dispose(); } // tekstur bersama aman: diunggah ulang saat dipakai lagi
+if (isiLama) { D.ringan?.udara.buang(); panggung.remove(isiLama); isiLama.traverse(o => { if (!mobil?.geo.has(o.geometry)) o.geometry?.dispose(); o.dispose?.(); for (const m of [o.material, o.customDepthMaterial].flat()) if (m && !tetap.has(m) && !mobil?.semua.includes(m)) { for (const n of ['map', 'normalMap', 'roughnessMap', 'emissiveMap', 'alphaMap']) m[n]?.dispose(); m.dispose(); } // tekstur bersama aman: diunggah ulang saat dipakai lagi
  }); isiLama = null; }
 const adegan = isiLama = new THREE.Group(), [CX, CZ] = kota.pusat, ada = (x, z, r) => kota.blok.some(b => x - CX > b[0] - r && x - CX < b[1] + r && z - CZ > b[2] - r && z - CZ < b[3] + r); benih = 42;
 const adaKos = ada(-2352, -4513, 0), adaKampus = ada(-2159, -4712, 20), adaKT = ada(-2571, -4342, 0);
@@ -419,6 +419,10 @@ let aturParkir = () => {}, lalin = () => [];
     m.kirim(n); return dekat.sort((a, b) => a[0] - b[0]); };
   // Untuk suara: mobil dalam 90 m dari kamera
   D.dengarMobil = (t, p) => lin.flatMap((c, i) => { if (c.sembunyi) return []; const [x, z] = titikJalur(c, ((c.s0 + c.v * t) % c.L + c.L) % c.L); return Math.hypot(x - p.x, z - p.z) < 90 ? [[i, x, z, c.v]] : []; });
+  // Tiang yang lewat tepat di depan lensa disembunyikan, lampunya ikut padam
+  { const daftar = (J.tiangI ?? []).map(o => { const asli = new THREE.Matrix4(); o.m.getMatrixAt(o.i, asli); const l = J.lampu.find(q => q.tiang && q.tiang[0] === o.x && q.tiang[1] === o.z); return { ...o, asli, l, y: l?.[1] }; }), nol = new THREE.Matrix4().makeScale(0, 0, 0); let hilang = [];
+    D.tepikanTiang = (R, kamera) => { const kena = new Set(hilang.map(o => o.m)); for (const o of hilang) { o.m.setMatrixAt(o.i, o.asli); if (o.l) o.l[1] = o.y; } hilang = []; const ada = new Set(); for (let t = 0; t < R.durasi; t += 1 / 30) { const { p, arah: a } = kamera(R, t), h = Math.hypot(a.x, a.z) || 1; if (p.y > 10.5) continue; for (const o of daftar) { if (ada.has(o)) continue; const dx = o.x - p.x, dz = o.z - p.z, u = (dx * a.x + dz * a.z) / h, v = Math.abs(dx * a.z - dz * a.x) / h; if (u > -0.4 && u < 9 && v < 0.5 + Math.max(0, u) * 0.38) ada.add(o); } }
+      for (const o of ada) { o.m.setMatrixAt(o.i, nol); kena.add(o.m); if (o.l) o.l[1] = -500; hilang.push(o); } for (const m of kena) m.instanceMatrix.needsUpdate = true; return hilang.length; }; }
   // Mobil yang akan menutupi bangunan pilihan saat kameranya di tepi jalan tidak ikut lewat
   D.sepikan = (R, kamera) => { for (const c of lin) c.sembunyi = false; for (const s of R.S) if (s.rendah) for (let t = s.a - 0.7; t < s.b + 0.3; t += 0.12) { const { p, arah: a } = kamera(R, t); for (const c of lin) { if (c.sembunyi) continue; const [x, z] = titikJalur(c, ((c.s0 + c.v * t) % c.L + c.L) % c.L), dx = x - p.x, dz = z - p.z, u = dx * a.x + dz * a.z, v = Math.abs(dx * a.z - dz * a.x); if (u > -3 && u < 11 && v < 3 + Math.max(0, u) * 0.45) c.sembunyi = true; } } }; }
 

@@ -19,7 +19,7 @@ export class Film {
     const kota = await siapkanKota(isi.tempat, { hp: this.hp }); await this.D.bangun(kota, (a, s) => lapor(0.25 + a * 0.7, s)); this.suasana.gantiKota(); this.perencana = new Perencana(this.D); this.kunci = kunci; lapor(1);
   }
   susun(isi) {
-    const [CX, CZ] = this.D.kota.pusat; this.isi = isi; this.R = this.perencana.susun(isi.tempat.map(t => ({ ...t, x: t.x - CX, z: t.z - CZ })), { suasana: isi.suasana }); for (const g of this.garis) { this.D.adegan.remove(...g.m); g.m[0].geometry.dispose(); g.m.forEach(m => m.material.dispose()); }
+    const [CX, CZ] = this.D.kota.pusat; this.isi = isi; this.R = this.perencana.susun(isi.tempat.map(t => ({ ...t, x: t.x - CX, z: t.z - CZ })), { suasana: isi.suasana }); this.D.tepikanTiang(this.R, kamera); this.suasana.tataLampu(); for (const g of this.garis) { this.D.adegan.remove(...g.m); g.m[0].geometry.dispose(); g.m.forEach(m => m.material.dispose()); }
     this.garis = this.R.garis.map(q => { const p = [], s = [], a = [], ix = [], P = q.P; P.forEach(([x, z], i) => { const A = P[Math.max(0, i - 1)], B = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = -(B[1] - A[1]) / l, nz = (B[0] - A[0]) / l, y = this.D.DASAR + 0.42; p.push(x, y, z, x, y, z); a.push(nx, nz, -1, nx, nz, 1); s.push(i, i); if (i) { const k = i * 2; ix.push(k - 2, k - 1, k, k, k - 1, k + 1); } });
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('sisi', new THREE.Float32BufferAttribute(a, 3)); g.setAttribute('s', new THREE.Float32BufferAttribute(s, 1)); g.setIndex(ix); const maju = { value: -1 };
       const m = [true, false].map(tembus => { const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: !tembus, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { ...this.u, maju, redup: tembus ? this.tembus : { value: 1 } }, vertexShader: GARIS_V, fragmentShader: GARIS_F })); m.frustumCulled = false; m.renderOrder = tembus ? 20 : 21; this.D.adegan.add(m); return m; }); return { ...q, m, maju, L: P.length - 1 }; });
@@ -28,7 +28,7 @@ export class Film {
   async muatTokoh() { if (!this.tokoh) { this.tokoh = new Orang('tokoh', { tinggi: 1.7 }); this.D.adegan.add(this.tokoh.akar); } await this.tokoh.muat(); }
   // g: konteks 2D tujuan. Tulisan ikut digambar kecuali tanpaTulisan.
   gambar(t, g, { tulisan = true, n = 1 } = {}) {
-    for (let i = 0; i < n; i++) this.lukis(n > 1 ? t + ((i + 0.5) / n - 0.5) / 60 : t, i, n);
+    for (let i = 0; i < n; i++) this.lukis(n > 1 ? t + ((i + 0.5) / n - 0.5) / 100 : t, i, n);
     this.salin(t, g, tulisan);
   }
   lukis(t, ke, dari) {

@@ -1,6 +1,6 @@
 # Jejak
 
-<img src="contoh.jpg" width="240" alt="Cuplikan video Jejak Wahyu: kampung beratap genteng saat senja">
+<img src="contoh.jpg" width="240" alt="Cuplikan video: Tugu Jogja pada malam hujan">
 
 Web untuk mengubah tempat-tempat dalam hidupmu menjadi video tegak 9:16. Pilih 1 sampai 6 tempat di peta, dunia 3D dan gerak kameranya dibuat otomatis, lalu simpan sebagai MP4 untuk Story atau Reels.
 
@@ -52,6 +52,7 @@ Titik nol koordinat ada di bagian atas skrip. Nama yang tampak seperti hunian pr
 | `spbu.js` | SPBU versi dekat, dipakai kalau SPBU-nya dipilih |
 | `mpv.js` | Mobil, bentuknya dari fungsi jarak tanpa berkas model |
 | `basah.js` | Jalan basah, pantulan, dan gerimis |
+| `udara.js` | Kota dari udara: tajuk pohon, lampu, cahaya jalan, arus kendaraan |
 | `suara.js` | Suara video dan pemutar pratinjau |
 | `aac-cadangan.js` | Pengode AAC cadangan (LGPL), dimuat hanya kalau perlu |
 | `ringan.js` | Kota versi ringan di luar kawasan rinci |
@@ -74,8 +75,8 @@ Chrome, Edge, atau Safari terbaru dengan WebGL2 dan WebCodecs. Kalau pengode vid
 - Tanahnya datar, tanpa beda tinggi.
 - Hampir semua bangunan di OpenStreetMap hanya punya denah, tanpa tinggi atau jenis, jadi bentuk rumah dan gedung biasa adalah perkiraan. Model ikon disederhanakan dan belum diukur di lapangan. Kos, gedung depan UTY, dan kontrakan dimodelkan khusus.
 - Lampu jalan, mobil, dan lampu sorot bangunan adalah hiasan, bukan data peta.
-- Letak kos dan kontrakan di contoh "Jejak Wahyu" sengaja bukan letak aslinya.
-- Video belum berisi suara. Lagu ditambah di Instagram.
+- Pohon di luar kawasan rinci dan arus kendaraan yang terlihat dari udara juga hiasan.
+- Belum ada lagu latar. Lagu ditambah di Instagram.
 
 ## Lisensi
 
