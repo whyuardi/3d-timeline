@@ -14,6 +14,8 @@ import { bangunIkon } from './ikon.js';
 import { buatMpv } from './mpv.js';
 import { buatSpbu } from './spbu.js';
 import { buatMuka } from './muka.js';
+import { Pejalan } from './pejalan.js';
+import { kepulan } from './gunung.js';
 import { siapkanTanah, ikutiTanah } from './tanah.js';
 import { bangunCandi } from './candi.js';
 import { siapkanTebing, lapangkanTebing, bangunTebing } from './tebing.js';
@@ -99,7 +101,7 @@ function gunung(x, z, R, H, k) {
 const merapi = new THREE.Group(); adegan.add(merapi); // Sumbing dan Sindoro di Temanggung, Merapi di utara Jogja
 gunung(120, -690, 380, 165, 6.2);
 // Siluet perbukitan di batas pandang, menutupi ujung tanah
-const siluet = (() => { const n = 240, p = [], ix = []; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, h = 0.016 + 0.012 * Math.sin(a * 5 + 1) + 0.009 * Math.sin(a * 13 + 2) + 0.005 * Math.sin(a * 31) + 0.003 * Math.sin(a * 67 + 4); p.push(Math.cos(a), Math.max(0.004, h), Math.sin(a), Math.cos(a), -0.6, Math.sin(a)); if (i) { const k = i * 2; ix.push(k - 2, k - 1, k, k, k - 1, k + 1); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#8b9aa0', fog: false, side: THREE.DoubleSide })); m.frustumCulled = false; m.renderOrder = -1; panggung.add(m); return m; })();
+const siluet = (() => { const n = 240, p = [], ix = []; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, h = 0.016 + 0.012 * Math.sin(a * 5 + 1) + 0.009 * Math.sin(a * 13 + 2) + 0.005 * Math.sin(a * 31) + 0.003 * Math.sin(a * 67 + 4); p.push(Math.cos(a), Math.max(0.004, h), Math.sin(a), Math.cos(a), -0.6, Math.sin(a)); if (i) { const k = i * 2; ix.push(k - 2, k - 1, k, k, k - 1, k + 1); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ fog: false, side: THREE.DoubleSide, uniforms: { warna: { value: new THREE.Color('#8b9aa0') }, kabut: { value: new THREE.Color() } }, vertexShader: 'varying float y;void main(){y=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform vec3 warna,kabut;varying float y;void main(){gl_FragColor=vec4(mix(kabut,warna,smoothstep(-.014,.02,y)),1.);}' })); m.material.color = m.material.uniforms.warna.value; m.frustumCulled = false; m.renderOrder = -1; panggung.add(m); return m; })();
 lapor(0.1, 'Memuat bahan');
 const dataPohon = (await ambil('pohon.json'))[0], uRem = { value: 0.4 }, uDepan = { value: 0 }; let mobil = null;
 const LAMPU = bahan('#fff1d6', 0.4, { emissive: '#ffb65e', emissiveIntensity: 0 }), kaca = bahan('#2c3f48', 0.08, { metalness: 0.5, emissive: '#ffb765', emissiveIntensity: 0 }), angin = { value: 0 };
@@ -112,7 +114,7 @@ if (isiLama) { D.ringan?.udara.buang(); panggung.remove(isiLama); isiLama.traver
  }); isiLama = null; }
 const adegan = isiLama = new THREE.Group(), [CX, CZ] = kota.pusat, ada = (x, z, r) => kota.blok.some(b => x - CX > b[0] - r && x - CX < b[1] + r && z - CZ > b[2] - r && z - CZ < b[3] + r); benih = 42;
 const adaKos = ada(-2352, -4513, 0), adaKampus = ada(-2159, -4712, 20), adaKT = ada(-2571, -4342, 0);
-bumi = D.bumi = await siapkanTanah(kota, { hp }); D.datum = 0; siluet.visible = merapi.visible = bumi.datar; const tebing = bumi.datar ? [] : siapkanTebing(kota, bumi, ARAH); lapangkanTebing(kota, tebing, LUBANG); bersihkanPantai(kota, bumi);
+bumi = D.bumi = await siapkanTanah(kota, { hp }); D.datum = 0; bumi.puncak = kota.titik.filter((_, i) => kota.alam?.[i] === 'Gunung' && !bumi.datar); siluet.visible = merapi.visible = bumi.datar; const tebing = bumi.datar ? [] : siapkanTebing(kota, bumi, ARAH); lapangkanTebing(kota, tebing, LUBANG); bersihkanPantai(kota, bumi);
 lapor(0.1, 'Menyusun rumah dan jalan'); await jeda();
 const kotak = [], bulat = [], tembok = [];
 
@@ -315,7 +317,7 @@ if (adaKT) { const { kotak, tembok, bulat, semak, lampu, bendera, lantaiPaving, 
   for (const [x, z, s] of [[-5.6, -23.1, 0.5], [5.7, -22.8, 0.55], [5.4, -21.3, 0.42]]) semak.push([KT.x + x, DASAR, z, s]);
   bendera(KT.x + 1.9, -21.2, '#c81e28', 4.6, true);
 }
-J.namai = kota.papan; if (kota.bandara?.length) J.larang = kota.diBandara; J.bangun({ lantai: J.lantai }); D.lapangkan(); lampu.push(...J.lampu); lapor(0.4, 'Menggambar kotanya'); await jeda();
+J.namai = kota.papan; J.tempat = kota.titik.map(([x, z], i) => ({ x, z, alam: kota.alam?.[i], jenis: kota.jenis?.[i] })); if (kota.bandara?.length) J.larang = kota.diBandara; J.bangun({ lantai: J.lantai }); D.lapangkan(); lampu.push(...J.lampu); lapor(0.4, 'Menggambar kotanya'); await jeda();
 const ringan = bangunRingan(kota, { DASAR, T, nyata, hp, induk: adegan, bumi, rupa: bumi.rupa }); bangunCandi(kota, { DASAR, nyata, T, induk: adegan, bumi, hp }); isiPantai(kota, { DASAR, induk: adegan, bumi, J, hp }); D.tebing = bangunTebing(tebing, { DASAR, nyata, T, induk: adegan, bumi, hp }); bulat.push(...J.bulat);
 const pomRinci = kota.ikon.filter(i => i.id === 'spbu' && kota.titik.some(([x, z]) => Math.hypot(x - i.x, z - i.z) < 30)).slice(0, 3), ikon = bangunIkon({ ...kota, ikon: kota.ikon.filter(i => !pomRinci.includes(i)), diBlok: kota.diBlok }, { DASAR, nyata, GENTENG, LAMPU, kaca, induk: adegan }); lampu.push(...ikon.lampu);
 D.spbu = pomRinci.map(i => { const m = new THREE.Matrix4().makeRotationY(i.putar).setPosition(i.x, DASAR, i.z), s = buatSpbu(adegan, m, { T, ringan: sentuh, nomor: String(i.ket || 'SPBU').slice(0, 16) }); lampu.push(...s.lampu); return s; });
@@ -437,6 +439,8 @@ let aturParkir = () => {}, lalin = () => [];
 
 for (let i = 0; sibuk && i < 160; i++) await new Promise(r => setTimeout(r, 50)); // tunggu gambar daun dan genteng supaya tidak ada pohon gundul
 panggung.add(adegan); lapor(1);
+if (bumi.puncak.length) kepulan(kota, bumi, { dasar: DASAR, induk: adegan, angin: D.angin });
+D.pejalan = new Pejalan({ induk: adegan, hp, tinggi: (x, z) => D.lantaiTanah(x, z) });
 return Object.assign(D, { kota, J, hutan, lampu, lampuKota: ringan.lampu, ringan, cerita3D, isiPetak, aturParkir, lalin, uRem, uDepan, ikutDatum: v => { D.datum = v; adegan.position.y = -v; }, lantaiTanah: (x, z) => tinggi(x, z) + ([1, 5].includes(J.kode(x, z)) ? 0.055 : 0) + (J.kode(x, z) === 7 ? 0.14 : 0) });
 };
 return D;

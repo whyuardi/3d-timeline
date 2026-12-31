@@ -20,6 +20,9 @@ Petanya mencakup seluruh Daerah Istimewa Yogyakarta, dari Merapi sampai pantai s
 - **Ombak.** Garis ombak mengikuti lekuk pantai dari peta, meninggi, pecah jadi buih, lalu menyapu pasir (`laut.js`). Riak dan buihnya dihitung kode, tanpa berkas gambar.
 - **Bandara YIA.** Denah terminal, landasan, dan tempat parkir pesawat dari OpenStreetMap; menara dan kanopi kawungnya dari keterangan tertulis (`bandara.js`).
 - **Muka menurut jenis tempat.** Kafe, warung, toko, hotel, sekolah, kantor, kos, dan rumah pilihan mendapat etalase atau teras sendiri (`muka.js`): ruang sungguhan di balik kaca, plang dengan nama dari peta, parkiran, dan tanaman. Kamera lalu maju mendekati pintunya.
+- **Jalan sebagai tempat.** Jalan, gang, dan kampung diceritakan lewat jalannya sendiri: kamera berdiri di badan jalan, memandang menyusurinya, dengan papan nama hijau di tepi.
+- **Orang.** Pejalan kaki tanpa wajah berjalan dan mengobrol di sekitar tempat yang dikunjungi (`pejalan.js`). Letaknya dipilih di lantai yang kosong, dan geraknya hanya bergantung pada detik video.
+- **Tugu dan gapura.** Tugu, patung, prasasti, dan gapura yang di peta hanya berupa titik diberi bentuk umum, bukan tiruan karya aslinya.
 - **Terbang tinggi.** Tempat yang berjarak lebih dari 900 meter disambung dengan adegan terbang di atas kota.
 - **Lokasi pribadi disamarkan.** Titik rumah, kos, dan kontrakan di peta penutup digeser ke jalan sekitar 45 sampai 95 meter.
 - **Tahan gangguan.** Kalau pengode video ditutup sistem, render dilanjutkan dari gambar terakhir yang selamat.
@@ -65,6 +68,8 @@ Titik nol koordinat ada di bagian atas skrip. Nama yang tampak seperti hunian pr
 | `tanah.js`, `bumi.js` | Tinggi tanah, laut, dan gunung di kejauhan. Kalau sekitar tempat pilihan nyaris datar, kotanya dibiarkan datar |
 | `tebing.js` | Tebing Breksi, gua, luweng, dan air terjun |
 | `bandara.js` | Bandara YIA dan pesawatnya |
+| `gunung.js` | Alur lahar dan kepulan asap di puncak gunung |
+| `pejalan.js` | Orang di sekitar tempat yang dikunjungi |
 | `laut.js` | Laut: ombak yang pecah dan menyapu pasir, riak, dan buih |
 | `candi.js`, `pantai.js` | Candi batu dari denah aslinya; payung dan perahu di pantai |
 | `alat/` | Pengolah peta (`olah_peta.py`) dan ketinggian (`olah_tanah.py`) |

@@ -1,5 +1,5 @@
 // Gaya muka bangunan menurut jenis tempat. Dipisah supaya halaman depan tidak ikut memuat Three.js.
-const GAYA = [[/^(kafe)$/i, 'kafe'], [/^(tempat makan)$/i, 'makan'], [/^(toko|pasar|kantor pos)$/i, 'toko'], [/^(hotel|penginapan|bioskop|gedung seni)$/i, 'hotel'], [/^(sekolah|kampus|kantor pemerintah|klinik|bank|rumah sakit|museum|kantor polisi|perpustakaan|balai warga)$/i, 'lobi']];
+const GAYA = [[/^(kafe)$/i, 'kafe'], [/^(tempat makan)$/i, 'makan'], [/^(toko|pasar)$/i, 'toko'], [/^(hotel|penginapan|bioskop|gedung seni)$/i, 'hotel'], [/^(sekolah|kampus|kantor pemerintah|klinik|bank|rumah sakit|museum|kantor polisi|perpustakaan|balai warga|kantor pos)$/i, 'lobi']];
 // Jenis dari peta didahulukan; kalau tidak ada, ditebak dari nama yang ditulis orang
 export function gayaDari(jenis, nama = '') {
   if (/\b(cafe|kafe|coffee|kopi|kedai)\b/i.test(nama)) return 'kafe'; for (const [r, g] of GAYA) if (r.test(jenis ?? '')) return g;

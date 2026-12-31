@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { yia } from './bandara.js';
+import { orangDiam } from './pejalan.js';
 const PUTIH = '#e6e2d6', KREM = '#e9dcc0', ABU = '#b9b5aa', MERAH = '#c8262b', GENTENG = '#b98a78', EMAS = '#d8a433', KAYU = '#6b4630', DAUN = '#5f7f38';
 const TEDUH = '#d8d3c5', w = new THREE.Color(), V = (...a) => new THREE.Vector3(...a);
 
@@ -32,6 +33,21 @@ class Rakit {
 }
 
 const MODEL = {
+  // Gapura kampung: dua pilar bata berundak dan balok nama melintang di atas jalan
+  gapura(R, { l, teks }) {
+    const B = '#a9583c', S = '#d9cdb4', a = l / 2 + 0.75; for (const s of [-1, 1]) { R.kotak(1.9, 0.5, 1.9, s * a, 0, 0, S); R.kotak(1.5, 3.7, 1.5, s * a, 0.5, 0, B); for (let i = 0; i < 4; i++) R.kotak(1.56, 0.08, 1.56, s * a, 1.1 + i * 0.85, 0, S); R.kotak(1.95, 0.3, 1.95, s * a, 4.2, 0, S); for (let i = 0; i < 4; i++) { R.kotak(1.55 - i * 0.32, 0.42, 1.55 - i * 0.32, s * a, 4.5 + i * 0.5, 0, B); R.kotak(1.68 - i * 0.32, 0.1, 1.68 - i * 0.32, s * a, 4.92 + i * 0.5, 0, S); } R.isi(new THREE.ConeGeometry(0.2, 0.7, 6).translate(s * a, 6.8, 0), S); R.kotak(0.75, 1.9, 0.9, s * (a + 1.1), 0, 0, B); R.kotak(0.95, 0.16, 1.1, s * (a + 1.1), 1.9, 0, S); }
+    R.kotak(l + 0.4, 0.95, 0.5, 0, 4.35, 0, '#2f5a46'); R.kotak(l + 0.6, 0.14, 0.7, 0, 4.25, 0, S); R.kotak(l + 0.6, 0.14, 0.7, 0, 5.3, 0, S); R.atap(l * 0.62, 1.5, l * 0.4, 0, 0.85, 0, 5.55, 0); for (const s of [1, -1]) R.tulisan(teks.toUpperCase(), l * 0.94, 0.62, 0, 4.84, s * 0.27, { warna: '#f7ecd0', ry: s > 0 ? 0 : Math.PI });
+    for (const s of [-1, 1]) { R.isi(new THREE.SphereGeometry(0.15, 10, 8).translate(s * a, 3.3, 0.95), '#ffffff', 'lampu'); R.lampu.push(R.titik(s * a, 1, 3.3)); }
+  },
+  // Tugu, patung, dan prasasti: bentuk umum di atas alas berundak, bukan tiruan karya aslinya
+  tanda(R, { teks, ragam }) {
+    const S = '#d5cebd', G = '#8b867b', H = '#3a3835', P = '#4f4334'; R.putar([[3.4, 0], [3.4, 0.18], [2.9, 0.18], [2.9, 0.38], [0.01, 0.38]], 36, 0, 0, 0, G); for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283; if (Math.abs(Math.sin(a / 2)) < 0.42) continue; R.isi(new THREE.SphereGeometry(0.34, 9, 7).scale(1.1, 0.8, 1.1).translate(Math.sin(a) * 3.05, 0.5, Math.cos(a) * 3.05), DAUN, 'daun'); }
+    if (ragam === 'prasasti') { R.kotak(2.6, 0.4, 1.2, 0, 0.38, 0, S); R.kotak(2.2, 2.3, 0.42, 0, 0.78, 0, H); R.kotak(2.4, 0.16, 0.6, 0, 3.08, 0, S); R.tulisan(teks.toUpperCase(), 1.95, 0.34, 0, 2.3, 0.22, { warna: '#e6c77a' }); for (let i = 0; i < 4; i++) R.kotak(1.5 - (i % 2) * 0.3, 0.05, 0.02, 0, 1.95 - i * 0.2, 0.22, '#b79a5c'); return; }
+    const t = ragam === 'patung' ? 2.3 : 1.9; R.kotak(2.3, 0.35, 2.3, 0, 0.38, 0, S); R.kotak(1.8, t, 1.8, 0, 0.73, 0, ragam === 'patung' ? S : H); R.kotak(2.1, 0.22, 2.1, 0, 0.73 + t, 0, S); R.kotak(1.5, 0.62, 0.05, 0, 0.73 + t * 0.45, 0.91, '#5a4630'); R.tulisan(teks.toUpperCase(), 1.4, 0.24, 0, 1.04 + t * 0.45, 0.945, { warna: '#f0d894' }); const y = 0.95 + t;
+    if (ragam === 'patung') { for (const [k, x] of [[0, 0]]) { const q = orangDiam(0, 0, 0, 0, P); q.deleteAttribute('color'); R.isi(q.scale(1.75, 1.75, 1.75).translate(x, y, k), P, 'panel'); } }
+    else { const n = [...teks].reduce((a, c) => a + c.charCodeAt(0), 0) % 3; R.isi(new THREE.CylinderGeometry(n === 1 ? 0.42 : 0.24, 0.62, 4.2, n === 2 ? 5 : 4).rotateY(Math.PI / 4).translate(0, y + 2.1, 0), n === 1 ? '#c9bfa9' : S); for (let i = 1; i < 4; i++) R.kotak(1.02 - i * 0.13, 0.07, 1.02 - i * 0.13, 0, y + i * 1.05, 0, EMAS, 'emas'); if (n === 0) R.isi(new THREE.ConeGeometry(0.3, 0.9, 4).rotateY(Math.PI / 4).translate(0, y + 4.65, 0), EMAS, 'emas'); else if (n === 1) R.isi(new THREE.SphereGeometry(0.46, 18, 12).translate(0, y + 4.6, 0), EMAS, 'emas'); else R.putar([[0.1, 0], [0.34, 0.25], [0.3, 0.6], [0.12, 1], [0.01, 1.35]], 12, 0, y + 4.2, 0, EMAS, 'emas'); }
+    for (const s of [-1, 1]) { R.isi(new THREE.SphereGeometry(0.12, 8, 6).translate(s * 1.7, 0.55, 1.7), '#ffffff', 'lampu'); R.lampu.push(R.titik(s * 1.7, 1.7, 0.9)); }
+  },
   yia,
   boko(R) { // Dua baris gapura batu di punggung bukit: tiga paduraksa di depan, lima di belakang. Atap utamanya sudah hilang.
     const B = ['#8a8178', '#9b9187', '#77706a', '#a89d90'], k = (l, t, d, x, y, z, n = 0) => R.kotak(l, t, d, x, y, z, B[Math.abs(Math.round(x * 3 + y * 5 + z * 7 + n)) % 4]), ratna = (x, y, z, s) => R.putar([[0.5 * s, 0], [0.5 * s, 0.15 * s], [0.34 * s, 0.25 * s], [0.46 * s, 0.5 * s], [0.3 * s, 0.85 * s], [0.08 * s, 1.25 * s], [0, 1.3 * s]], 10, x, y, z, B[1]);
@@ -96,7 +112,7 @@ const MODEL = {
     if (sisi > 2) for (const s of [-1, 1]) { R.kotak(sisi, 5.4, d * 0.7, s * (t / 2 + sisi / 2), 0, 0, '#efeadc'); R.kotak(sisi + 0.3, 0.35, d * 0.7 + 0.4, s * (t / 2 + sisi / 2), 5.4, 0, '#d8d2c2'); for (let i = 0; i < 8; i++) R.kotak(sisi / 8, 0.5 + i * 0.34, 1.6, s * (t / 2 + sisi - sisi * (i + 0.5) / 8), 5.4, 0, '#e8e3d4'); }
   },
   tamansari(R, { l, d }) { // Umbul Pasiraman: tiga kolam, menara di tengah, dan gapura bertingkat
-    const C = '#dcc7a2', G = '#c9ab7f', K = '#4fb3b4'; R.kotak(l, 0.25, d, 0, 0, 0, '#c9bb9f'); R.dinding([[-l / 2, -d / 2], [l / 2, -d / 2], [l / 2, d / 2], [-l / 2, d / 2], [-l / 2, -d / 2]], 3.8, C, 1);
+    const C = '#dcc7a2', G = '#c9ab7f', K = '#2a7a7c'; R.kotak(l, 0.25, d, 0, 0, 0, '#c9bb9f'); R.dinding([[-l / 2, -d / 2], [l / 2, -d / 2], [l / 2, d / 2], [-l / 2, d / 2], [-l / 2, -d / 2]], 3.8, C, 1);
     const kolam = (z, L, D) => { R.kotak(L + 1.6, 0.55, D + 1.6, 0, 0.2, z, '#d8cbb0'); R.kotak(L, 0.06, D, 0, 0.72, z, K, 'air'); for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { const zz = z - D / 2 + D * (i + 0.5) / 6; R.putar([[0.3, 0], [0.5, 0.45], [0.25, 0.8], [0.45, 1]], 10, s * (L / 2 + 1.9), 0.25, zz, G); R.isi(new THREE.SphereGeometry(0.6, 8, 6).translate(s * (L / 2 + 1.9), 1.65, zz), DAUN, 'daun'); } }; kolam(-d * 0.29, 14, d * 0.25); kolam(d * 0.02, 13, d * 0.22); kolam(d * 0.37, 12.5, d * 0.14);
     const menara = (x, z, L, D, tk) => { let y = 0.2; for (let i = 0; i < tk; i++) { const f = 1 - i * 0.26, h = i ? 2.7 : 4.2; R.kotak(L * f, h, D * f, x, y, z, C); R.kotak(L * f + 0.6, 0.35, D * f + 0.6, x, y + h, z, G); for (const s of [-1, 1]) { R.kotak(1.1, h * 0.5, 0.12, x, y + h * 0.2, z + s * D * f / 2, KAYU); R.kotak(0.12, h * 0.5, 1.1, x + s * L * f / 2, y + h * 0.2, z, KAYU); for (const q of [-1, 1]) R.isi(new THREE.ConeGeometry(0.4, 1.1, 4).translate(x + s * L * f / 2, y + h + 0.8, z + q * D * f / 2), G); } y += h + 0.35; } R.atap(L * (1.1 - tk * 0.26) + 0.8, D * (1.1 - tk * 0.26) + 0.8, 0.3, 0.3, 1.9, x, y, z, G, 'cat'); }; menara(0, d * 0.21, 9, 6, 3); for (const s of [-1, 1]) menara(s * (l / 2 - 1), 0, 6, 8, 2);
   },
@@ -129,7 +145,7 @@ function bangsal(R, x, z, l, d, t, y) { R.kotak(l + 1.6, 0.7, d + 1.6, x, y - 0.
 export function bangunIkon(kota, { DASAR, nyata, GENTENG: gt, LAMPU, kaca, induk }) {
   const R = new Rakit(); for (const i of kota.ikon) { R.ke(i.x, DASAR + (kota.diBlok(i.x, i.z) ? 0 : -0.3), i.z, i.putar); MODEL[i.id]?.(R, i); }
   const S = (lain = {}) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, ...lain }), atap = nyata(gt.clone(), 'atap'); atap.vertexColors = true; atap.color.set('#ffffff'); atap.side = THREE.DoubleSide;
-  const bahan = { cat: nyata(S()), dua: S({ side: THREE.DoubleSide }), genteng: atap, panel: S({ roughness: 0.55, metalness: 0.25, side: THREE.DoubleSide }), emas: S({ roughness: 0.32, metalness: 0.75 }), daun: S({ roughness: 1 }), air: S({ roughness: 0.08, metalness: 0.1 }), kaca, lampu: LAMPU };
+  const bahan = { cat: nyata(S()), dua: S({ side: THREE.DoubleSide }), genteng: atap, panel: S({ roughness: 0.55, metalness: 0.25, side: THREE.DoubleSide }), emas: S({ roughness: 0.32, metalness: 0.75 }), daun: S({ roughness: 1 }), air: nyata(S({ roughness: 0.06, metalness: 0.15 }), 'kolam'), kaca, lampu: LAMPU };
   for (const [k, l] of R.wadah) { if (k === 'kaca' || k === 'lampu') l.forEach(g => g.deleteAttribute('color')); const m = new THREE.Mesh(mergeGeometries(l), bahan[k]); m.castShadow = !['kaca', 'lampu', 'air', 'daun'].includes(k); m.receiveShadow = true; m.layers.set(1); induk.add(m); l.forEach(g => g.dispose()); } for (const m of R.tulis) { m.layers.set(1); induk.add(m); }
   return { pohon: R.pohon, lampu: R.lampu.map(p => [p.x, p.y, p.z]) };
 }

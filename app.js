@@ -13,7 +13,7 @@ let milik = kosong(), isi = milik, contoh = false, ukuran = HP ? 720 : 1080, lay
 const simpan = () => { if (contoh) return; try { localStorage.setItem('jejak2', JSON.stringify({ ...milik, tempat: milik.tempat.map(({ nama, ket, x, z, samar, samarSendiri, papan }) => ({ nama, ket, x, z, samar, samarSendiri, papan })) })); } catch { /* tidak wajib */ } };
 try { let s = JSON.parse(localStorage.getItem('jejak2')); if (!s) { s = JSON.parse(localStorage.getItem('jejak1')); for (const t of s?.tempat ?? []) { t.x -= 2870.57; t.z -= 4907.92; } } if (s && Array.isArray(s.tempat)) milik = isi = { ...kosong(), ...s, tempat: s.tempat.filter(t => Number.isFinite(t?.x) && Number.isFinite(t?.z)).slice(0, 6) }; } catch { /* mulai baru */ }
 
-let tKabar; const kabar = (s, ms = 3200) => { const k = $('kabar'); k.textContent = s; k.hidden = false; clearTimeout(tKabar); tKabar = setTimeout(() => k.hidden = true, ms); };
+let tKabar; const kabar = (s, ms = 3200, aksi) => { const k = $('kabar'); k.textContent = s; if (aksi) { const b = document.createElement('button'); b.textContent = aksi[0]; b.onclick = () => { k.hidden = true; aksi[1](); }; k.append(b); } k.hidden = false; clearTimeout(tKabar); tKabar = setTimeout(() => k.hidden = true, ms); };
 function buka(n) { layar = n; for (const s of ['buka', 'peta', 'film', 'jadi']) $(s).hidden = s !== n; const v = $('hero'); if (n === 'buka') { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) v.play().catch(() => {}); else v.pause(); } else v.pause(); if (n !== 'jadi') $('hasil').pause(); if (n === 'peta') peta?.ukur(); }
 
 // ---------- Peta ----------
@@ -62,9 +62,9 @@ function cari() {
 }
 const tutupCari = () => { $('hasilCari').hidden = true; $('cari').value = ''; $('cari').blur(); };
 async function ambilHasil(t, diam) { // Nama kampung hanya menggeser peta. Tempat luas seperti kampus memakai gedung besar terdekat; lapangan dan taman memakai titiknya sendiri.
-  tutupCari(); if (!diam && (t.jenis === 'Jalan' || (t.jenis === 'Kampung' && !/alun/i.test(t.nama)))) { peta.terbang(t.x, t.z, 1.6); return kabar('Sekarang ketuk bangunan yang kamu maksud.'); }
+  tutupCari(); if (!diam && (t.jenis === 'Jalan' || (t.jenis === 'Kampung' && !/alun/i.test(t.nama)))) { peta.terbang(t.x, t.z, 1.6); return kabar('Ketuk bangunan yang kamu maksud', 12000, [t.jenis === 'Jalan' ? 'Pakai jalannya saja' : 'Pakai kampungnya saja', () => ketuk({ x: t.x, z: t.z, p: null, nama: t.nama })]); }
   let p = null; try { p = ALAM.includes(t.jenis) ? null : await peta.cari(t.x, t.z, 5) ?? (['Taman', 'Bersejarah', 'Kampung', 'Wisata', 'Olahraga', 'Stadion'].includes(t.jenis) ? null : await peta.cari(t.x, t.z, 25)); } catch { return kabar('Petanya gagal dimuat. Cek internet lalu coba lagi.'); }
-  const [x, z] = p ? titikDalam(p) : [t.x, t.z]; peta.terbang(x, z, 2.2); ketuk({ x, z, p, nama: t.nama });
+  const [x, z] = p ? titikDalam(p) : [t.x, t.z]; const L = p ? Math.max(...p.map(([a, b]) => Math.hypot(a - x, b - z))) : 0; peta.terbang(x, z, Math.min(2.2, 130 / Math.max(L, 1))); ketuk({ x, z, p, nama: t.nama });
 }
 $('cari').onfocus = $('cari').oninput = cari; addEventListener('pointerdown', e => { if (!e.target.closest('.cari')) $('hasilCari').hidden = true; }); $('cari').onkeydown = e => { if (e.key === 'Escape') { $('hasilCari').hidden = true; e.target.blur(); } if (e.key === 'Enter') $('hasilCari').querySelector('button')?.click(); };
 $('zTambah').onclick = () => peta?.perbesar(1.5); $('zKurang').onclick = () => peta?.perbesar(1 / 1.5);

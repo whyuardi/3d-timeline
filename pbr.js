@@ -19,8 +19,9 @@ const USANG = {
   dinding: `{ vec3 wn=normalize(vNDunia);float dt=1.-abs(wn.y);vec2 wu=abs(wn.x)>abs(wn.z)?vDunia.zy:vDunia.xy;float a=fN(wu*.42+vDunia.xz*.03),b=fN(vec2(wu.x*2.6,wu.y*.2)),h=vDunia.y+.25;
     float ko=smoothstep(.55,.85,a)*.07+smoothstep(.56,.85,b)*.17,ba=(1.-smoothstep(.03,.35+.75*fN(wu*1.2),h))*.42;diffuseColor.rgb*=mix(vec3(1.),vec3(.6,.56,.48),clamp(ko+ba,0.,.75)*dt)*(.97+.05*vN(wu*9.)); }`,
   // Batu: lapisan, retakan, dan bintik. Daun: gumpalan terang gelap.
-  batu: `{ vec3 wn=abs(normalize(vNDunia));vec2 p=wn.y>.75?vDunia.xz:wn.x>wn.z?vDunia.zy:vDunia.xy;float a=fN(p*vec2(.35,1.1)),b=fN(p*vec2(1.5,3.4)+7.),c=vN(p*9.),r=abs(fN(p*vec2(1.1,.55)+3.)-.5);diffuseColor.rgb*=(.6+.55*a)*(.74+.5*b)*(.86+.28*c)*mix(wn.y>.75?.92:.58,1.,smoothstep(.0,.03,r)); }`,
+  batu: `{ vec3 wn=abs(normalize(vNDunia));vec2 p=wn.y>.75?vDunia.xz:wn.x>wn.z?vDunia.zy:vDunia.xy;float a=fN(p*vec2(.35,1.1)),b=fN(p*vec2(1.5,3.4)+7.),c=vN(p*9.),r=abs(fN(p*vec2(1.1,.55)+3.)-.5);diffuseColor.rgb*=(.6+.55*a)*(.74+.5*b)*(.86+.28*c)*mix(wn.y>.75?.95:.76,1.,smoothstep(.0,.035,r)); }`,
   daun: '{ vec2 p=vDunia.xz+vDunia.y*vec2(.8,-.6);diffuseColor.rgb*=.45+.8*vN(p*2.2)*(.6+.8*vN(p*7.)); }',
+  kolam: '{ float a=abs(fN(vDunia.xz*1.3)-.5),b=abs(fN(vDunia.xz*2.9+5.)-.5);diffuseColor.rgb*=.62+.9*smoothstep(.09,.0,a)*.5+.5*smoothstep(.08,.0,b)+.25*vN(vDunia.xz*.5); }',
   atap: '{ float a=fN(vDunia.xz*.55),b=fN(vDunia.xz*2.7+4.);diffuseColor.rgb*=mix(vec3(1.),vec3(.42,.42,.38),smoothstep(.45,.85,a)*.6+smoothstep(.55,.85,b)*.32)*(.85+.3*vN(vDunia.xz*3.6)); }',
   jalan: '{ float a=fN(vDunia.xz*.21),b=fN(vDunia.xz*1.4+9.);diffuseColor.rgb*=(.74+.46*a)*(.9+.2*b);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.25,.185),smoothstep(.6,.86,fN(vDunia.xz*.5+31.))*.3); }',
   tanah: `{ vec2 p=vDunia.xz,q=vec2(p.x*.8-p.y*.6,p.x*.6+p.y*.8);float hi=smoothstep(.76,1.04,diffuseColor.g/max(diffuseColor.r,.001)+(fN(p*.9)-.5)*.35);
@@ -36,7 +37,9 @@ export function nyata(m, jenis = 'dinding') {
       wd=instanceMatrix*wd;nd=mat3(instanceMatrix)*nd;
       #endif
       vDunia=(modelMatrix*wd).xyz;vNDunia=mat3(modelMatrix)*nd; }`);
-    s.fragmentShader = `varying vec3 vDunia,vNDunia;${jenis === 'tanah' ? 'uniform sampler2D fotoR,fotoT;uniform vec3 lubang[6];' : ''}\n${BISING_T}\n` + s.fragmentShader.replace('#include <color_fragment>', (jenis === 'tanah' ? 'for(int i=0;i<6;i++)if(lubang[i].z>0.&&distance(vDunia.xz,lubang[i].xy)<lubang[i].z)discard;\n' : '') + '#include <color_fragment>\n' + USANG[jenis]); if (jenis === 'batu' || jenis === 'daun') s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{ vec3 aw=abs(normalize(vNDunia));vec2 q=aw.y>.75?vDunia.xz:aw.x>aw.z?vDunia.zy:vDunia.xy;float jd=length(vViewPosition),hb=${jenis === 'batu' ? '(fN(q*vec2(1.5,3.4)+7.)*.5+vN(q*5.)*.12)' : 'vN(q*3.)*.5'}*(1.-smoothstep(60.,220.,jd));hb*=aw.y>.75?.22:1.;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dFdx(hb)*r1+dFdy(hb)*r2);normal=normalize(abs(dt)*normal-gr*.9); }`); };
+    s.fragmentShader = `varying vec3 vDunia,vNDunia;${jenis === 'tanah' ? 'uniform sampler2D fotoR,fotoT;uniform vec3 lubang[6];' : ''}\n${BISING_T}\n` + s.fragmentShader.replace('#include <color_fragment>', (jenis === 'tanah' ? 'for(int i=0;i<6;i++)if(lubang[i].z>0.&&distance(vDunia.xz,lubang[i].xy)<lubang[i].z)discard;\n' : '') + '#include <color_fragment>\n' + USANG[jenis]); if (jenis === 'batu' || jenis === 'daun') s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{ vec3 aw=abs(normalize(vNDunia));vec2 q=aw.y>.75?vDunia.xz:aw.x>aw.z?vDunia.zy:vDunia.xy;float jd=length(vViewPosition),kd=1.-smoothstep(60.,220.,jd);kd*=aw.y>.75?.22:1.;vec3 T1=aw.y>.75?vec3(1.,0.,0.):aw.x>aw.z?vec3(0.,0.,1.):vec3(1.,0.,0.),T2=aw.y>.75?vec3(0.,0.,1.):vec3(0.,1.,0.);
+      #define HB(q) ${jenis === 'batu' ? '(fN((q)*vec2(1.5,3.4)+7.)*.5+vN((q)*5.)*.12)' : '(vN((q)*3.)*.5)'}
+      float e=max(.03,jd*.0016),h0=HB(q),h1=HB(q+vec2(e,0.)),h2=HB(q+vec2(0.,e));vec3 gr=(viewMatrix*vec4(T1*(h1-h0)+T2*(h2-h0),0.)).xyz/e;gr-=normal*dot(gr,normal);normal=normalize(normal-gr*kd*.9); }`); };
   m.customProgramCacheKey = () => 'usang-' + jenis; return m;
 }
 

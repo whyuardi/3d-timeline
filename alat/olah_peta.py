@@ -182,6 +182,7 @@ TINGGI_CANDI = {'Candi Siwa': 47, 'Candi Wisnu': 33, 'Candi Brahma': 33, 'Candi 
 
 
 # Candi yang di peta hanya berupa titik atau lahan: lebar kaki dan tinggi dalam meter (perkiraan dari keterangan tertulis; tinggi 3 = tinggal reruntuhan)
+TITIK_NOL = (-1130, 1258)  # simpang Margo Mulyo, Panembahan Senopati, KH Ahmad Dahlan, dan Pangurakan, dalam meter
 CANDI = {'sambi ?sari': (14, 8), r'sari\b': (17, 17), 'kedulan': (13, 9), 'gebang': (6, 8), 'kadisoka': (7, 3), 'miri': (8, 3), 'abang': (11, 3), 'palgading': (6, 3), 'morangan': (8, 3), 'gampingan': (6, 3), 'kimpulan': (6, 3), 'losari': (7, 3), 'pringtali': (6, 3)}
 NAMA_CANDI = re.compile(r'(kompleks? |kawasan |situs |museum )?candi (.+)', re.I)
 
@@ -425,6 +426,8 @@ def main(sumber, tujuan, overture=None):
     for i in ikon:
         x, z = i[1] / 10, i[2] / 10; pola = i[0]
         if i[0] != 'spbu' and not any(math.hypot(t[2] - x, t[3] - z) < 3 for t in tempat): tempat.append([{'vredeburg': 'Benteng Vredeburg', 'prambanan': 'Candi Prambanan', 'yia': 'Bandar Udara Internasional Yogyakarta', 'boko': 'Kawasan Candi Ratu Boko'}.get(i[0]) or sys.exit('Belum ada nama untuk ikon ' + pola), 'Bersejarah', round(x), round(z), 3, di_kec(x * 10, z * 10)])
+    # Persimpangan terkenal yang di OpenStreetMap tidak punya nama sendiri
+    for n, x, z in [('Titik Nol Kilometer Yogyakarta', TITIK_NOL[0], TITIK_NOL[1])]: tempat.append([n, 'Wisata', x, z, 3, di_kec(x * 10, z * 10)])
     tulis('utama.json', utama); tulis('tempat.json', sorted(tempat, key=lambda v: -v[4]))
     print(len(ikon), 'ikon,', len(pusat), 'bangunan,', dibuang, 'diganti model,', len(B.j), 'jalan,', len(tempat), 'tempat,', len(rinci), 'petak rinci,', len(kasar), 'petak kasar')
 

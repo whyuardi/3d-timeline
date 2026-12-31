@@ -21,15 +21,16 @@ const UMUM = `uniform float t;
   // s: jarak dari garis pantai ke arah laut (m). Hasil: letak di dalam satu ombak, nomor ombak, tinggi ombak, geser fase
   vec4 ombak(vec2 p,float s){float o=1.05*n2(p*.0095+40.)+.28*n2(p*.034+9.),G=2.6*log(1.+max(s,0.)/28.)+o+t/7.2,id=floor(G);
     float a=mix(.2,1.3,smoothstep(210.,62.,s))*smoothstep(-3.,40.,s)*(.5+.65*h1(mod(id,97.)+3.))*(.45+.8*n2(p*.017+mod(id,13.)*3.7));return vec4(G-id,mod(id,97.),a,o);}
+  float hadap(vec2 a){return mix(.1,1.,smoothstep(.12,.82,a.y));} // laut lepas ada di selatan: pantai di sisi teluk yang terlindung ombaknya kecil
   float bentuk(float u){return u<.5?smoothstep(.33,.5,u):(exp(-(u-.5)*6.)-.0498)/.9502;}
   float sapuan(float o){float k=.5+.5*sin(6.2832*(o+t/7.2)-.6);return 1.4+5.2*k*sqrt(k);}`;
 const VS = `attribute float s,dasarY;attribute vec2 arahL;attribute float lepas;uniform vec2 tg;uniform float muka;varying float vS,vD;varying vec2 vA,vP;varying vec3 vW;${UMUM}
-  void main(){vec3 p=(modelMatrix*vec4(position,1.)).xyz;float naik=p.y-position.y;vP=position.xz-tg;vS=s;vA=arahL;float y=muka;if(lepas>0.){vec4 o=ombak(vP,s);y+=(bentuk(o.x)-.12)*o.z*lepas;}
+  void main(){vec3 p=(modelMatrix*vec4(position,1.)).xyz;float naik=p.y-position.y;vP=position.xz-tg;vS=s;vA=arahL;float y=muka;if(lepas>0.){vec4 o=ombak(vP,s);o.z*=hadap(arahL);y+=(bentuk(o.x)-.12)*o.z*lepas;}
     if(s<9.)y=max(y,dasarY+.045);vD=max(.015,y-dasarY);p.y=y+naik;vW=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
 const FS = `uniform float malam,dekatK,jauhK,rinci;uniform vec3 kabut,arah,sinar,langit;uniform sampler2D riak,buih;uniform vec4 petakL[4];varying float vS,vD;varying vec2 vA,vP;varying vec3 vW;uniform vec2 tg;${UMUM}
   void main(){
     if(rinci<.5)for(int i=0;i<4;i++){vec2 q=abs(vP+tg-petakL[i].xy);if(petakL[i].z>0.&&max(q.x,q.y)<petakL[i].z&&vS<petakL[i].w)discard;}
-    vec3 V=cameraPosition-vW;float d=length(V);V/=d;float s=vS;vec4 o=ombak(vP,s);float R=sapuan(o.w),u=o.x,id=o.y,tepi=s+R+(texture2D(buih,vP*.11).g-.5)*2.2;
+    vec3 V=cameraPosition-vW;float d=length(V);V/=d;float s=vS;vec4 o=ombak(vP,s);float hd=hadap(vA);o.z*=hd;float R=sapuan(o.w),u=o.x,id=o.y,tepi=s+R+(texture2D(buih,vP*.11).g-.5)*2.2;
     float terang=max(arah.y,.12);vec3 cahaya=sinar*.3*terang+langit*.72;
     if(tepi<0.){ // pasir yang baru ditinggal air: gelap dan mengilap
       float b=smoothstep(-6.8,0.,s+1.2)*smoothstep(-9.,-1.,tepi-1.);if(b<.02)discard;vec3 H=normalize(V+arah);float f=pow(1.-max(V.y,0.),4.);vec3 c=mix(vec3(.10,.072,.045)*cahaya,mix(kabut,langit,.35)*.8,.1+.7*f)+sinar*pow(max(H.y,0.),60.)*.12;gl_FragColor=vec4(mix(c,kabut,smoothstep(dekatK,jauhK,d)),b*(.52+.3*f));return;}
@@ -37,7 +38,7 @@ const FS = `uniform float malam,dekatK,jauhK,rinci;uniform vec3 kabut,arah,sinar
     vec2 p=vP;vec2 a=texture2D(riak,p/6.1+vec2(t*.045,t*.03)).rg-.5,b=texture2D(riak,p.yx/15.7+vec2(-t*.021,t*.026)).rg-.5,c=texture2D(riak,p/47.+vec2(t*.011,-t*.008)).rg-.5,e=texture2D(riak,p.yx/171.-vec2(t*.003,0.)).rg-.5;float tenang=mix(.35,1.,smoothstep(0.,30.,s));
     vec2 g=(a*.62*exp(-d/150.)+b.yx*.62*exp(-d/600.)+c*.46+e.yx*.4)*tenang;
     // Kemiringan ombak besar
-    float eps=.012,hh=bentuk(u),dh=(bentuk(min(u+eps,.9999))-bentuk(max(u-eps,0.)))/(2.*eps),dG=2.6/(28.+max(s,0.)),mr=clamp(dh*dG*o.z,-1.4,1.4)*exp(-d/900.);g+=-vA*mr;
+    float eps=.012,hh=bentuk(u),dh=(bentuk(min(u+eps,.9999))-bentuk(max(u-eps,0.)))/(2.*eps),dG=2.6/(28.+max(s,0.)),mr=clamp(dh*dG*o.z,-1.4,1.4)*(.22+.78*exp(-d/95.))*exp(-d/900.);g+=-vA*mr;
     vec3 n=normalize(vec3(-g.x,1.,-g.y));float nv=max(dot(n,V),.02),F=.02+.98*pow(1.-nv,5.);F=min(F,.82);vec3 r=reflect(-V,n);r.y=abs(r.y);
     vec3 sk=mix(kabut*1.02,langit*vec3(.52,.64,.86)+kabut*.14,smoothstep(.02,.55,r.y));sk+=sinar*(.035*pow(max(dot(r,arah),0.),6.)+.12*pow(max(dot(r,arah),0.),40.))*(1.-malam*.8);
     // Warna badan air: dasar pasir yang makin hilang ke dalam, lalu hijau kebiruan
@@ -45,7 +46,7 @@ const FS = `uniform float malam,dekatK,jauhK,rinci;uniform vec3 kabut,arah,sinar
     k+=vec3(.05,.36,.29)*smoothstep(.35,1.,hh)*smoothstep(.25,.95,o.z)*smoothstep(150.,55.,s)*(.25+.75*max(0.,dot(-V.xz,arah.xz)))*(sinar*.2+langit*.3); // punggung ombak tembus cahaya
     vec3 w=mix(k,sk,F);vec3 H=normalize(V+arah);w+=sinar*pow(max(dot(n,H),0.),420.)*1.8*(1.-malam*.75)*exp(-d/2600.)+sinar*pow(max(dot(n,H),0.),70.)*.07*(1.-malam*.7);
     // Buih: puncak yang pecah, jejak di belakangnya, sisa buih, dan tepi sapuan
-    float pecah=smoothstep(78.,48.,s)*smoothstep(-3.,6.,s)*smoothstep(.46,.7,n2(vP*.017+id*5.1)*.8+.2*n2(vP*.07+id)+.34*smoothstep(44.,12.,s)),bl=u-.5,jejak=mix(.06,.26,smoothstep(62.,14.,s))*(.55+.9*n2(vP*.05+id*2.3));
+    float pecah=smoothstep(78.,48.,s)*smoothstep(-3.,6.,s)*smoothstep(.46,.7,n2(vP*.017+id*5.1)*.8+.2*n2(vP*.07+id)+.34*smoothstep(44.,12.,s))*smoothstep(.15,.8,hd),bl=u-.5,jejak=mix(.06,.26,smoothstep(62.,14.,s))*(.55+.9*n2(vP*.05+id*2.3));
     vec2 geser=vA*(-t*.55+hh*1.2)+(texture2D(riak,p/11.+t*.01).rg-.5)*2.6+(texture2D(riak,p.yx/3.1).rg-.5)*.55;vec4 T1=texture2D(buih,(p+geser)/5.3),T2=texture2D(buih,(p.yx+geser.yx)/13.9);float awan=texture2D(buih,p/33.+t*.004).g,jar=T1.r*(.42+.42*T2.g)+T2.r*(.2+.34*T1.g);
     float gulung=pecah*smoothstep(-.1,-.012,bl+(T2.g-.5)*.05)*(1.-smoothstep(jejak*.35,jejak,bl+(T1.g-.5)*.1)),sisa=pecah*step(0.,bl)*exp(-bl*4.2)*1.05+smoothstep(52.,4.,s)*.27*smoothstep(.34,.66,awan);
     float bu=max(smoothstep(.12,.55,gulung*(.62+.75*T1.g+.25*T1.b)),smoothstep(1.02-sisa,1.32-sisa*.75,jar+.28*T1.g));
