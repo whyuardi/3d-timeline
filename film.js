@@ -5,6 +5,7 @@ import { Perencana, kamera, licin } from './jalur.js';
 import { Tulisan } from './tulis.js';
 import { Orang } from './orang.js';
 import { siapkanKota } from './kota.js';
+import { gayaTempat } from './gaya.js';
 
 const GARIS_V = 'attribute vec3 sisi;attribute float s;uniform float lebar,skala;varying float vS,vX;void main(){vS=s;vX=sisi.z;float d=distance(cameraPosition,position);vec3 q=position+vec3(sisi.x,0.,sisi.y)*sisi.z*max(lebar,d*skala)*1.9;gl_Position=projectionMatrix*viewMatrix*vec4(q,1.);}';
 const GARIS_F = 'uniform float maju,kuat,redup,muncul;uniform vec3 warna;varying float vS,vX;void main(){float x=abs(vX)*1.9,k=1.-smoothstep(.55,.72,x),h=exp(-max(x-.6,0.)*4.)*.28*(1.-smoothstep(1.4,1.9,x));if(vS>maju||muncul<.01)discard;float e=exp(-(maju-vS)/26.);vec3 c=mix(warna,vec3(1.,.93,.78),e*.8+k*.12)*kuat*(.8+1.4*e);float a=max(k,h);gl_FragColor=vec4(c*a*redup,k*redup*.95)*muncul;}';
@@ -15,7 +16,7 @@ export class Film {
   // Membangun dunia untuk tempat di `isi`. Tidak mengerjakan apa pun kalau tempatnya masih sama.
   siapkan(isi, lapor) { return this.antre = (this.antre ?? Promise.resolve()).catch(() => {}).then(() => this.bangun(isi, lapor)); }
   async bangun(isi, lapor = () => {}) {
-    const kunci = isi.tempat.map(t => Math.round(t.x) + ',' + Math.round(t.z)).sort().join(' '); if (kunci === this.kunci) return; this.kunci = null; this.R = null; lapor(0.05, 'Mengambil peta sekitarnya');
+    const kunci = isi.tempat.map(t => Math.round(t.x) + ',' + Math.round(t.z) + ',' + (t.samar ? '' : t.papan ?? '') + ',' + (gayaTempat(t) ?? '')).sort().join(' '); if (kunci === this.kunci) return; this.kunci = null; this.R = null; lapor(0.05, 'Mengambil peta sekitarnya');
     const kota = await siapkanKota(isi.tempat, { hp: this.hp }); await this.D.bangun(kota, (a, s) => lapor(0.25 + a * 0.7, s)); this.suasana.gantiKota(); this.perencana = new Perencana(this.D); this.kunci = kunci; lapor(1);
   }
   susun(isi) {

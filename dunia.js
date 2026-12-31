@@ -13,6 +13,7 @@ import { bangunRingan } from './ringan.js';
 import { bangunIkon } from './ikon.js';
 import { buatMpv } from './mpv.js';
 import { buatSpbu } from './spbu.js';
+import { buatMuka } from './muka.js';
 
 // Menyambung potongan jalan sekelas menjadi jalur panjang untuk kendaraan
 function jalurKendaraan(R, n, acak) {
@@ -312,6 +313,7 @@ J.namai = kota.papan; J.bangun({ lantai: J.lantai }); D.lapangkan(); lampu.push(
 const ringan = bangunRingan(kota, { DASAR, T, nyata, hp, induk: adegan }); bulat.push(...J.bulat);
 const pomRinci = kota.ikon.filter(i => i.id === 'spbu' && kota.titik.some(([x, z]) => Math.hypot(x - i.x, z - i.z) < 30)).slice(0, 3), ikon = bangunIkon({ ...kota, ikon: kota.ikon.filter(i => !pomRinci.includes(i)), diBlok: kota.diBlok }, { DASAR, nyata, GENTENG, LAMPU, kaca, induk: adegan }); lampu.push(...ikon.lampu);
 D.spbu = pomRinci.map(i => { const m = new THREE.Matrix4().makeRotationY(i.putar).setPosition(i.x, DASAR, i.z), s = buatSpbu(adegan, m, { T, ringan: sentuh, nomor: String(i.ket || 'SPBU').slice(0, 16) }); lampu.push(...s.lampu); return s; });
+for (const m of J.mukaU) { const s = buatMuka(adegan, m, { T, DASAR, ringan: sentuh, daun: J.daunPot(), GENTENG }); lampu.push(...s.lampu); D.spbu.push(s); } // muka usaha ikut menyala dan memantul seperti SPBU
 const PUTIHJ = bahan('#e9e7df', 0.75), HITAMJ = bahan('#2a2b2d', 0.85), KUNINGJ = bahan('#d9a321', 0.6), trotoarM = pbr('#ded6c6', T.paving);
 lapor(0.65, 'Memasang genteng'); await jeda();
 RS.akar = statis; RS.gabung = 70; RS.jadi();

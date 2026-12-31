@@ -16,6 +16,7 @@ Petanya mencakup Kota Yogyakarta dan sekitarnya, kira-kira 10 x 11 km dari Slema
 - **Kampung dari denah asli.** Denah bangunan dan jalan berasal dari OpenStreetMap. Atap, jendela, teras, dan pagar dibuat prosedural.
 - **Satu kota di HP.** Peta dipotong menjadi petak kecil. Bangunan rinci hanya dibuat di sekitar tempat pilihan; sisanya digambar sebagai rumah ringan dengan instancing, jadi ratusan ribu bangunan muat dalam beberapa panggilan gambar.
 - **Tempat yang dikenali.** Monjali, Tugu, Pagelaran Keraton, Vredeburg, Stasiun Tugu, Masjid Gedhe, Taman Sari, Gedung Pusat UGM, Grha Sabha, plengkung, stadion, dan semua SPBU punya model sendiri (`ikon.js`). Masjid, gereja, sekolah, dan mal dibentuk menurut jenisnya, dan gedung pilihan diberi papan nama.
+- **Muka menurut jenis tempat.** Kafe, warung, toko, hotel, sekolah, kantor, kos, dan rumah pilihan mendapat etalase atau teras sendiri (`muka.js`): ruang sungguhan di balik kaca, plang dengan nama dari peta, parkiran, dan tanaman. Kamera lalu maju mendekati pintunya.
 - **Terbang tinggi.** Tempat yang berjarak lebih dari 900 meter disambung dengan adegan terbang di atas kota.
 - **Lokasi pribadi disamarkan.** Titik rumah, kos, dan kontrakan di peta penutup digeser ke jalan sekitar 45 sampai 95 meter.
 - **Tahan gangguan.** Kalau pengode video ditutup sistem, render dilanjutkan dari gambar terakhir yang selamat.
@@ -49,6 +50,7 @@ Titik nol koordinat ada di bagian atas skrip. Nama yang tampak seperti hunian pr
 | `peta.js` | Peta 2D untuk memilih bangunan |
 | `kota.js` | Mengambil petak peta di sekitar tempat pilihan |
 | `ikon.js` | Model ikon Jogja dan SPBU |
+| `muka.js`, `gaya.js` | Etalase, lobi, dan teras untuk tempat pilihan, serta aturan memilih gayanya |
 | `spbu.js` | SPBU versi dekat, dipakai kalau SPBU-nya dipilih |
 | `mpv.js` | Mobil, bentuknya dari fungsi jarak tanpa berkas model |
 | `basah.js` | Jalan basah, pantulan, dan gerimis |
@@ -74,6 +76,7 @@ Chrome, Edge, atau Safari terbaru dengan WebGL2 dan WebCodecs. Kalau pengode vid
 - Wilayahnya baru Kota Yogyakarta dan sekitarnya.
 - Tanahnya datar, tanpa beda tinggi.
 - Hampir semua bangunan di OpenStreetMap hanya punya denah, tanpa tinggi atau jenis, jadi bentuk rumah dan gedung biasa adalah perkiraan. Model ikon disederhanakan dan belum diukur di lapangan. Kos, gedung depan UTY, dan kontrakan dimodelkan khusus.
+- Etalase, isi toko, teras, dan warna plang adalah karangan menurut jenis tempat, bukan tiruan aslinya. Tempat yang di peta hanya berupa titik diberi bangunan sederhana kalau lahannya kosong.
 - Lampu jalan, mobil, dan lampu sorot bangunan adalah hiasan, bukan data peta.
 - Pohon di luar kawasan rinci dan arus kendaraan yang terlihat dari udara juga hiasan.
 - Belum ada lagu latar. Lagu ditambah di Instagram.
