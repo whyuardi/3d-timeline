@@ -15,6 +15,7 @@ import { buatMpv } from './mpv.js';
 import { buatSpbu } from './spbu.js';
 import { buatMuka } from './muka.js';
 import { Pejalan } from './pejalan.js';
+import { HEMAT, lepasSalinan } from './hemat.js';
 import { kepulan } from './gunung.js';
 import { siapkanTanah, ikutiTanah } from './tanah.js';
 import { bangunCandi } from './candi.js';
@@ -33,7 +34,8 @@ const titikJalur = ({ p, S, L }, s) => { s = Math.min(L, Math.max(0, s)); let i 
   THREE.ShaderChunk[k] = t.slice(0, a) + `vec2 texelSize = 1. / shadowMapSize, uv = shadowCoord.xy - texelSize * .5, f = smoothstep( 0., 1., fract( uv * shadowMapSize ) ); uv = ( floor( uv * shadowMapSize ) + .5 ) * texelSize;
 			shadow = mix( mix( texture2DCompare( shadowMap, uv, shadowCoord.z ), texture2DCompare( shadowMap, uv + vec2( texelSize.x, 0. ), shadowCoord.z ), f.x ), mix( texture2DCompare( shadowMap, uv + vec2( 0., texelSize.y ), shadowCoord.z ), texture2DCompare( shadowMap, uv + texelSize, shadowCoord.z ), f.x ), f.y );
 		` + t.slice(b); }
-export async function buatDunia(kanvas, { hp = false, lapor = () => {} } = {}) {
+export async function buatDunia(kanvas, { hp = false, hemat = 0, lapor = () => {} } = {}) {
+HEMAT.n = hemat;
 const sentuh = hp, R_ = { rumput: hp ? 0.5 : 1 };
 const jeda = () => new Promise(r => setTimeout(r)); // memberi kesempatan layar menggambar di antara pekerjaan berat
 let sibuk = false; const PM = THREE.DefaultLoadingManager; PM.onStart = () => { sibuk = true; }; const gambarSiap = new Promise(r => { PM.onLoad = () => { sibuk = false; r(); }; setTimeout(r, 15000); });
@@ -439,6 +441,7 @@ let aturParkir = () => {}, lalin = () => [];
 
 for (let i = 0; sibuk && i < 160; i++) await new Promise(r => setTimeout(r, 50)); // tunggu gambar daun dan genteng supaya tidak ada pohon gundul
 panggung.add(adegan); lapor(1);
+lepasSalinan(ringan.akar); for (const g of J.grup) lepasSalinan(g);
 if (bumi.puncak.length) kepulan(kota, bumi, { dasar: DASAR, induk: adegan, angin: D.angin });
 D.pejalan = new Pejalan({ induk: adegan, hp, tinggi: (x, z) => D.lantaiTanah(x, z) });
 return Object.assign(D, { kota, J, hutan, lampu, lampuKota: ringan.lampu, ringan, cerita3D, isiPetak, aturParkir, lalin, uRem, uDepan, ikutDatum: v => { D.datum = v; adegan.position.y = -v; }, lantaiTanah: (x, z) => tinggi(x, z) + ([1, 5].includes(J.kode(x, z)) ? 0.055 : 0) + (J.kode(x, z) === 7 ? 0.14 : 0) });

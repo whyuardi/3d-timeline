@@ -14,6 +14,7 @@ Petanya mencakup seluruh Daerah Istimewa Yogyakarta, dari Merapi sampai pantai s
 - **Mutu mengikuti perangkat.** Saat membuat video, tiap gambar dirata-rata dari 1 sampai 6 sampel, tergantung kecepatan HP atau laptopnya.
 - **Kamera otomatis.** Untuk tiap bangunan, `jalur.js` mencari tempat berdiri sejajar mata di tepi jalan sekitarnya: tidak terhalang tembok, pagar, pohon, atau tiang, papan namanya terlihat, dan ada jalan basah di depannya. Kalau tidak ada, kamera naik dan memilih dari 720 posisi di atas atap. Rutenya dihitung dengan Dijkstra di atas data jalan OpenStreetMap.
 - **Kampung dari denah asli.** Denah bangunan dan jalan berasal dari OpenStreetMap. Atap, jendela, teras, dan pagar dibuat prosedural.
+- **Pulih sendiri.** Kalau perangkat menghentikan gambar 3D-nya, dunia dibangun ulang dengan beban lebih ringan lalu lanjut dari detik yang sama, juga saat sedang membuat video. Permukaan besar dipecah per kawasan, dan benda yang tertelan kabut atau lebih kecil dari setengah titik layar tidak ikut digambar (`hemat.js`).
 - **Satu kota di HP.** Peta dipotong menjadi petak kecil. Bangunan rinci hanya dibuat di sekitar tempat pilihan; sisanya digambar sebagai rumah ringan dengan instancing, jadi ratusan ribu bangunan muat dalam beberapa panggilan gambar.
 - **Tempat yang dikenali.** Monjali, Tugu, Pagelaran Keraton, Vredeburg, Stasiun Tugu, Masjid Gedhe, Taman Sari, Gedung Pusat UGM, Grha Sabha, plengkung, stadion, dan semua SPBU punya model sendiri (`ikon.js`). Masjid, gereja, sekolah, dan mal dibentuk menurut jenisnya, dan gedung pilihan diberi papan nama.
 - **Bentang alam.** Tanah berbukit, laut, dan gunung mengikuti data ketinggian. Tebing Breksi, gua, luweng, dan air terjun dibuat di `tebing.js`, dan arahnya mengikuti kemiringan lereng aslinya.
@@ -70,6 +71,7 @@ Titik nol koordinat ada di bagian atas skrip. Nama yang tampak seperti hunian pr
 | `bandara.js` | Bandara YIA dan pesawatnya |
 | `gunung.js` | Alur lahar dan kepulan asap di puncak gunung |
 | `pejalan.js` | Orang di sekitar tempat yang dikunjungi |
+| `hemat.js` | Tingkat penghematan, pemecah permukaan, dan pelepas memori |
 | `laut.js` | Laut: ombak yang pecah dan menyapu pasir, riak, dan buih |
 | `candi.js`, `pantai.js` | Candi batu dari denah aslinya; payung dan perahu di pantai |
 | `alat/` | Pengolah peta (`olah_peta.py`) dan ketinggian (`olah_tanah.py`) |

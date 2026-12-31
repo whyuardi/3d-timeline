@@ -1,5 +1,6 @@
 // Laut: ombak yang meninggi, pecah, lalu menyapu pasir. Permukaannya dari tekstur riak dan buih yang dihitung sekali di awal, tanpa berkas gambar.
 import * as THREE from 'three';
+import { pecah } from './hemat.js';
 
 const N = 256, jepit = (x, a, b) => Math.min(b, Math.max(a, x)); let tekstur = null;
 // Dua tekstur yang menyambung di tepi. riak: kemiringan (RG) dan tinggi (B). buih: jaring busa (R), awan (G), gelembung (B)
@@ -56,7 +57,7 @@ const FS = `uniform float malam,dekatK,jauhK,rinci;uniform vec3 kabut,arah,sinar
 
 export function bangunLaut(kota, bumi, { dasar, akar, hp, seragam, air, P, H, nx, nz, gx, gz }) {
   const T = buatTekstur(), jauhDari = (x, z) => Math.min(...kota.titik.map(([a, b]) => Math.hypot(a - x, b - z))), utama = kota.titik.reduce((o, [x, z]) => { const d = Math.abs(bumi.laut(x, z)); return !o || d < o.d ? { d, x, z } : o; }, null), tg = new THREE.Vector2(Math.round(utama.x), Math.round(utama.z)), petak = [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, -1, 0)), U = { ...seragam, riak: { value: T.riak }, buih: { value: T.buih }, tg: { value: tg }, petakL: { value: petak }, muka: { value: dasar + 0.12 } };
-  const bahan = rinci => new THREE.ShaderMaterial({ transparent: true, uniforms: { ...U, rinci: { value: rinci } }, vertexShader: VS, fragmentShader: FS }), pasang = (pos, s, dy, ar, lp, ix, m) => { const g = new THREE.BufferGeometry(); for (const [k, v, n] of [['position', pos, 3], ['s', s, 1], ['dasarY', dy, 1], ['arahL', ar, 2], ['lepas', lp, 1]]) g.setAttribute(k, new THREE.BufferAttribute(v, n)); g.setIndex(ix); const o = new THREE.Mesh(g, m); o.frustumCulled = false; o.layers.set(1); o.renderOrder = 3; akar.add(o); return o; };
+  const bahan = rinci => new THREE.ShaderMaterial({ transparent: true, uniforms: { ...U, rinci: { value: rinci } }, vertexShader: VS, fragmentShader: FS }), pasang = (pos, s, dy, ar, lp, ix, m) => { const g = new THREE.BufferGeometry(); for (const [k, v, n] of [['position', pos, 3], ['s', s, 1], ['dasarY', dy, 1], ['arahL', ar, 2], ['lepas', lp, 1]]) g.setAttribute(k, new THREE.BufferAttribute(v, n)); g.setIndex(ix); const o = new THREE.Mesh(g, m); o.layers.set(1); o.renderOrder = 3; akar.add(o); (bumi.airM ??= []).push(...pecah(o, m.uniforms.rinci.value ? 110 : 3000, 8)); };
   const halus = (d, f) => d < 4 ? d : d + (f() - d) * THREE.MathUtils.smoothstep(d, 4, 18);
   const arahDi = (x, z, e) => { const a = -(bumi.laut(x + e, z) - bumi.laut(x - e, z)), b = -(bumi.laut(x, z + e) - bumi.laut(x, z - e)), l = Math.hypot(a, b) || 1; return [a / l, b / l]; };
   { // Laut lepas memakai kisi tanah

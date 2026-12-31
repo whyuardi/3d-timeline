@@ -34,6 +34,8 @@ export function basah(m, jenis = 'aspal', taps = 3) {
   return m;
 }
 
+// Di pantulan yang kabur, benda yang lebih jauh dari ini tidak terbedakan dari langitnya
+export const D_JAUH = { v: 1400 };
 // Kamera yang dicerminkan terhadap permukaan jalan
 export class Cermin {
   constructor(D) { this.D = D; this.kam = new THREE.PerspectiveCamera(); this.kam.layers.enable(1); this.Y = D.DASAR + 0.075; this.rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); this.rt.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); }
@@ -41,10 +43,10 @@ export class Cermin {
   ukur(w, h) { this.lepas(); this.rt.setSize(Math.max(4, Math.round(w)), Math.max(4, Math.round(h))); U.tinggiR.value = this.rt.height; }
   gambar(sembunyi) {
     const { mesin, adegan, kamera, langit } = this.D, c = this.kam, Y = this.Y, m = kamera.matrixWorld.elements, p = kamera.position, maju = [-m[8], -m[9], -m[10]], atas = [m[4], m[5], m[6]];
-    c.fov = 2 * Math.atan(Math.tan(kamera.fov * Math.PI / 360) * 1.1) * 180 / Math.PI; c.aspect = kamera.aspect; c.near = kamera.near; c.far = Math.min(kamera.far, 1400); c.position.set(p.x, 2 * Y - p.y, p.z); c.up.set(-atas[0], atas[1], -atas[2]); c.lookAt(p.x + maju[0], 2 * Y - p.y - maju[1], p.z + maju[2]); c.updateProjectionMatrix(); c.updateMatrixWorld(true);
+    c.fov = 2 * Math.atan(Math.tan(kamera.fov * Math.PI / 360) * 1.1) * 180 / Math.PI; c.aspect = kamera.aspect; c.near = kamera.near; c.far = Math.min(kamera.far, D_JAUH.v); c.position.set(p.x, 2 * Y - p.y, p.z); c.up.set(-atas[0], atas[1], -atas[2]); c.lookAt(p.x + maju[0], 2 * Y - p.y - maju[1], p.z + maju[2]); c.updateProjectionMatrix(); c.updateMatrixWorld(true);
     // Bidang dekat miring tepat di permukaan: semua yang ada di bawahnya tidak ikut tergambar
     const pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(Y + 0.012)).applyMatrix4(c.matrixWorldInverse), b = new THREE.Vector4(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant), e = c.projectionMatrix.elements, q = new THREE.Vector4((Math.sign(b.x) + e[8]) / e[0], (Math.sign(b.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); b.multiplyScalar(2 / b.dot(q)); e[2] = b.x; e[6] = b.y; e[10] = b.z + 1; e[14] = b.w; c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
-    const l = sembunyi.filter(o => o.visible); for (const o of l) o.visible = false; U.tR.value = U.tRD.value = null; if (langit) langit.position.copy(c.position); mesin.setRenderTarget(this.rt); mesin.clear(); mesin.render(adegan, c); for (const o of l) o.visible = true; if (langit) langit.position.copy(p);
+    const l = sembunyi.filter(o => o.visible); for (const o of l) o.visible = false; U.tR.value = U.tRD.value = null; if (langit) { langit.position.copy(c.position); langit.scale.setScalar(Math.min(1, c.far / 1000)); } mesin.setRenderTarget(this.rt); mesin.clear(); mesin.render(adegan, c); for (const o of l) o.visible = true; if (langit) { langit.position.copy(p); langit.scale.setScalar(1); }
     U.tR.value = this.rt.texture; U.tRD.value = this.rt.depthTexture; U.mVP.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); U.mVPi.value.copy(U.mVP.value).invert();
   }
 }

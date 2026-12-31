@@ -24,7 +24,7 @@ export function bahanLangit(ARAH) {
 // Langit dihitung sekali per suasana, lalu cukup dibaca dari kubus
 export class Langit {
   constructor(mesin, ARAH, sisi = 512) {
-    this.mesin = mesin; this.sumber = bahanLangit(ARAH); this.rt = new THREE.WebGLCubeRenderTarget(sisi, { type: THREE.HalfFloatType, generateMipmaps: false }); this.kam = new THREE.CubeCamera(1, 1000, this.rt);
+    this.mesin = mesin; this.sumber = bahanLangit(ARAH); this.rt = new THREE.WebGLCubeRenderTarget(sisi, { type: THREE.HalfFloatType, generateMipmaps: false, depthBuffer: false }); this.kam = new THREE.CubeCamera(1, 1000, this.rt);
     this.adegan = new THREE.Scene(); this.adegan.add(new THREE.Mesh(new THREE.SphereGeometry(900, 48, 30), this.sumber));
     this.bahan = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { kubus: { value: this.rt.texture }, s: { value: ARAH }, silau: this.sumber.uniforms.silau },
       vertexShader: 'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
