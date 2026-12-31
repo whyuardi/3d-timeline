@@ -58,7 +58,10 @@ Titik nol koordinat ada di bagian atas skrip. Nama yang tampak seperti hunian pr
 | `suara.js` | Suara video dan pemutar pratinjau |
 | `aac-cadangan.js` | Pengode AAC cadangan (LGPL), dimuat hanya kalau perlu |
 | `ringan.js` | Kota versi ringan di luar kawasan rinci |
-| `peta/` | Data peta hasil olahan dari OpenStreetMap |
+| `peta/` | Data peta seluruh Daerah Istimewa Yogyakarta: denah OpenStreetMap dan Overture Maps, ketinggian Copernicus DEM |
+| `tanah.js`, `bumi.js` | Tinggi tanah, laut, dan gunung di kejauhan. Kalau sekitar tempat pilihan nyaris datar, kotanya dibiarkan datar |
+| `candi.js`, `pantai.js` | Candi batu dari denah aslinya; payung dan perahu di pantai |
+| `alat/` | Pengolah peta (`olah_peta.py`) dan ketinggian (`olah_tanah.py`) |
 | `alat/olah_peta.py` | Mengubah berkas `.osm.pbf` menjadi isi `peta/` |
 | `jalur.js` | Rute, sudut pandang, gerak kamera |
 | `film.js` | Menyusun satu gambar pada detik tertentu |
@@ -83,4 +86,4 @@ Chrome, Edge, atau Safari terbaru dengan WebGL2 dan WebCodecs. Kalau pengode vid
 
 ## Lisensi
 
-Lihat `lisensi.txt`. Data peta © OpenStreetMap contributors, ODbL 1.0. Keterangan sumber peta di web dan di video harus tetap ada.
+Lihat `lisensi.txt`. Data peta © OpenStreetMap contributors, ODbL 1.0. Denah tambahan dari Overture Maps Foundation (Microsoft, Google Open Buildings), ODbL 1.0. Ketinggian: Copernicus DEM GLO-30, © DLR e.V. 2010-2014 dan © Airbus Defence and Space GmbH 2014-2018, disediakan oleh COPERNICUS, Uni Eropa, dan ESA. Keterangan sumber peta di web dan di video harus tetap ada.

@@ -14,6 +14,9 @@ import { bangunIkon } from './ikon.js';
 import { buatMpv } from './mpv.js';
 import { buatSpbu } from './spbu.js';
 import { buatMuka } from './muka.js';
+import { siapkanTanah, ikutiTanah } from './tanah.js';
+import { bangunCandi } from './candi.js';
+import { isiPantai } from './pantai.js';
 
 // Menyambung potongan jalan sekelas menjadi jalur panjang untuk kendaraan
 function jalurKendaraan(R, n, acak) {
@@ -68,7 +71,8 @@ function kanvasTekstur(n, gambar, ulang) {
 const muatTekstur = (f, warna) => { const t = new THREE.TextureLoader().load(f); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false; t.anisotropy = 8; if (warna) t.colorSpace = THREE.SRGBColorSpace; return t; };
 const GENTENG = bahan('#ffffff', 0.85, { map: muatTekstur('genteng.webp', true), normalMap: muatTekstur('genteng_n.webp') });
 nyata(GENTENG, 'atap');
-const DASAR = -0.25, GANG = 150, tinggi = () => DASAR, ombak = (x, z) => Math.sin(x * 0.043 + 1.3) * Math.cos(z * 0.051) + 0.5 * Math.sin(x * 0.11 + z * 0.07) + 0.25 * Math.sin(z * 0.19 - x * 0.13);
+let bumi = { datar: true, h: () => 0 };
+const DASAR = -0.25, GANG = 150, tinggi = (x, z) => DASAR + bumi.h(x, z), ombak = (x, z) => Math.sin(x * 0.043 + 1.3) * Math.cos(z * 0.051) + 0.5 * Math.sin(x * 0.11 + z * 0.07) + 0.25 * Math.sin(z * 0.19 - x * 0.13);
 const PAVING = pbr('#ffffff', T.paving, { side: THREE.DoubleSide });
 
 const gunungMat = [];
@@ -107,12 +111,13 @@ if (isiLama) { D.ringan?.udara.buang(); panggung.remove(isiLama); isiLama.traver
  }); isiLama = null; }
 const adegan = isiLama = new THREE.Group(), [CX, CZ] = kota.pusat, ada = (x, z, r) => kota.blok.some(b => x - CX > b[0] - r && x - CX < b[1] + r && z - CZ > b[2] - r && z - CZ < b[3] + r); benih = 42;
 const adaKos = ada(-2352, -4513, 0), adaKampus = ada(-2159, -4712, 20), adaKT = ada(-2571, -4342, 0);
+bumi = D.bumi = await siapkanTanah(kota, { hp }); D.datum = 0; siluet.visible = merapi.visible = bumi.datar;
 lapor(0.1, 'Menyusun rumah dan jalan'); await jeda();
 const kotak = [], bulat = [], tembok = [];
 
 const statis = new THREE.Group(); adegan.add(statis);
 const lampu = [];
-const J = new Jogja(kota.data, { DASAR, adegan, T, GENTENG, PAVING, LAMPU, kaca, sentuh }); { const jauhDari = l => { for (let i = l.length; i--;) if (kota.titik.some(([x, z]) => Math.hypot(l[i][0] - x, l[i][1] - z) < 42)) l.splice(i, 1); }; D.lapangkan = () => { jauhDari(J.pisangH); jauhDari(J.kelapa); }; } J.lantai = []; J.layar = []; J.bebasTiang = [[-2345.6 - CX, -4515.9 - CZ]];
+const J = new Jogja(kota.data, { DASAR, adegan, T, GENTENG, PAVING, LAMPU, kaca, sentuh, bumi }); { const jauhDari = l => { for (let i = l.length; i--;) if (kota.titik.some(([x, z]) => Math.hypot(l[i][0] - x, l[i][1] - z) < 42)) l.splice(i, 1); }; D.lapangkan = () => { jauhDari(J.pisangH); jauhDari(J.kelapa); }; } J.lantai = []; J.layar = []; J.bebasTiang = [[-2345.6 - CX, -4515.9 - CZ]];
 // Model kos, kampus, dan kontrakan digambar di koordinat lama, lalu dipindah ke kawasan ini (posisi kos dan kontrakan sengaja bukan yang asli): titik (cx, cz) jatuh di (nx, nz)
 function pindahkan(cx, cz, nx, nz, putar, skala = 1, denahAsli = true) {
   const co = Math.cos(putar), si = Math.sin(putar), ke = (x, z) => { const a = (x - cx) * skala, b = (z - cz) * skala; return [nx + a * co + b * si, nz - a * si + b * co]; }, dari = (x, z) => { const a = x - nx, b = z - nz; return [cx + (a * co - b * si) / skala, cz + (a * si + b * co) / skala]; };
@@ -310,7 +315,7 @@ if (adaKT) { const { kotak, tembok, bulat, semak, lampu, bendera, lantaiPaving, 
   bendera(KT.x + 1.9, -21.2, '#c81e28', 4.6, true);
 }
 J.namai = kota.papan; J.bangun({ lantai: J.lantai }); D.lapangkan(); lampu.push(...J.lampu); lapor(0.4, 'Menggambar kotanya'); await jeda();
-const ringan = bangunRingan(kota, { DASAR, T, nyata, hp, induk: adegan }); bulat.push(...J.bulat);
+const ringan = bangunRingan(kota, { DASAR, T, nyata, hp, induk: adegan, bumi, rupa: bumi.rupa }); bangunCandi(kota, { DASAR, nyata, T, induk: adegan, bumi, hp }); isiPantai(kota, { DASAR, induk: adegan, bumi, J, hp }); bulat.push(...J.bulat);
 const pomRinci = kota.ikon.filter(i => i.id === 'spbu' && kota.titik.some(([x, z]) => Math.hypot(x - i.x, z - i.z) < 30)).slice(0, 3), ikon = bangunIkon({ ...kota, ikon: kota.ikon.filter(i => !pomRinci.includes(i)), diBlok: kota.diBlok }, { DASAR, nyata, GENTENG, LAMPU, kaca, induk: adegan }); lampu.push(...ikon.lampu);
 D.spbu = pomRinci.map(i => { const m = new THREE.Matrix4().makeRotationY(i.putar).setPosition(i.x, DASAR, i.z), s = buatSpbu(adegan, m, { T, ringan: sentuh, nomor: String(i.ket || 'SPBU').slice(0, 16) }); lampu.push(...s.lampu); return s; });
 for (const m of J.mukaU) { const s = buatMuka(adegan, m, { T, DASAR, ringan: sentuh, daun: J.daunPot(), GENTENG }); lampu.push(...s.lampu); D.spbu.push(s); } // muka usaha ikut menyala dan memantul seperti SPBU
@@ -325,6 +330,7 @@ const hiasDekat = (m, x, z, r = 85) => { m.userData.dekat = [x, z, r]; m.visible
 if (atapGelap.length) { const m = new THREE.Mesh(mergeGeometries(atapGelap), GENTENG.clone()); m.material.color.set('#8f6a5a'); nyata(m.material, 'atap'); m.material.side = THREE.DoubleSide; m.castShadow = m.receiveShadow = true; adegan.add(m); }
 if (atapGeo.length) { const m = new THREE.Mesh(mergeGeometries(atapGeo), nyata(GENTENG.clone(), 'atap')); m.material.side = THREE.DoubleSide; m.castShadow = m.receiveShadow = true; adegan.add(m); }
 
+if (!bumi.datar) { ikutiTanah(adegan, bumi.h); for (const q of lampu) q[1] += bumi.h(q[0], q[2]); }
 lapor(0.75, 'Menanam pohon'); await jeda();
 const boneka = new THREE.Object3D();
 function sebar(geo, mat, titik, bayang = false) {
@@ -342,7 +348,7 @@ function helai(jumlah, t, l, sebaran, gelap, terang) {
 const daunMat = lain => { const m = bahan('#ffffff', 0.85, { vertexColors: true, side: THREE.DoubleSide, ...lain });
   m.onBeforeCompile = s => { s.uniforms.angin = angin; s.vertexShader = 'uniform float angin;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat gy=max(position.y,0.);transformed.x+=sin(angin*1.6+instanceMatrix[3].x*.6+instanceMatrix[3].z*.4)*gy*gy*.05;\n#endif'); }; return m; };
 const hijau = D.hijau = daunMat();
-const bebas = (x, z) => J.dalam(x, z) && [0, 4].includes(J.kode(x, z));
+const bebas = (x, z) => J.dalam(x, z) && [0, 4].includes(J.kode(x, z)) && (bumi.datar || bumi.h(x, z) < 2300);
 
 const SEL = 11, RAD = sentuh ? 2 : 4, ISI = sentuh ? 260 : 1150, petakRumput = [], antre = [];
 {
@@ -374,10 +380,10 @@ let hutan = null;
 {
   const titik = [], t = (x, z, s, y = tinggi(x, z)) => { const v = 0.8 + acak() * 0.3; titik.push({ x, z, y, h: s * 6.3, r: acak() * 6.28, j: Math.floor(acak() * 3), w: [v * (0.92 + acak() * 0.2), v, v * (0.8 + acak() * 0.2)] }); };
   [...(adaKampus ? [[212, 3, 1], [220, 6, 0.9], [262, 3, 1.1], [270, -2, 1.2], [254, 5.5, 0.9], [205, 6, 1.15]] : []).map(([x, z, s]) => [...diKampus.ke(x, z), s]), ...(adaKT ? [[...diKT.ke(190.4, -13.4), 1.05]] : [])].forEach(([x, z, s]) => { t(x, z, s); bulat.push([x, z, 0.24 * s]); });
-  for (const [x, z, q] of ringan.pohon) t(x, z, q, DASAR - 0.3); for (const [x, z, q] of ikon.pohon) t(x, z, q);
-  for (const p of J.pohon()) { t(p.x, p.z, p.s, DASAR); bulat.push([p.x, p.z, 0.24 * p.s]); }
+  for (const [x, z, q] of ringan.pohon) t(x, z, q, DASAR - 0.3 + bumi.h(x, z)); for (const [x, z, q] of ikon.pohon) t(x, z, q);
+  for (const p of J.pohon()) { t(p.x, p.z, p.s, DASAR + bumi.h(p.x, p.z)); bulat.push([p.x, p.z, 0.24 * p.s]); }
   { const S = [[-2169.8, -4788.4, -2158.9, -4726, 9], [-2342.4, -4519, -2356, -4510, 6], [-2595.9, -4346.1, -2576, -4342.5, 6]].map(([a, b, c, d, r]) => [a - CX, b - CZ, c - CX, d - CZ, r]); for (let i = titik.length; i--;) { const { x, z, h } = titik[i]; if (S.some(([a, b, c, d, r]) => { const l = (c - a) ** 2 + (d - b) ** 2, k = jepit(((x - a) * (c - a) + (z - b) * (d - b)) / l, 0, 1); return Math.hypot(x - a - (c - a) * k, z - b - (d - b) * k) < r + h * 0.2; })) titik.splice(i, 1); } } // jalur pandang kamera ke tiga bangunan khusus
-  hutan = new Hutan(adegan, dataPohon, { titik, semak: [...semak, ...J.semakH], angin, rendah: sentuh });
+  hutan = new Hutan(adegan, dataPohon, { titik, semak: bumi.datar ? [...semak, ...J.semakH] : [...semak, ...J.semakH].map(([x, y, z, ...q]) => [x, y + bumi.h(x, z), z, ...q]), angin, rendah: sentuh });
 }
 // Pisang dan kelapa
 {
@@ -413,11 +419,11 @@ const WMOBIL = ['#e9ebec', '#23262b', '#9a1f22', '#8b9094', '#2b4a78', '#d8d2c2'
 let aturParkir = () => {}, lalin = () => [];
 { const p = [], t = (d, x, z, r) => p.push([...d.ke(x, z), r + d.putar]); if (adaKos) for (let i = 0; i < 4; i++) t(diKos, GANG + 2.7, 13.4 + i * 0.85, 0.12); if (adaKT) for (let i = 0; i < 4; i++) t(diKT, KT.x + 6.6 + i * 0.85, -22.4, 1.5); if (adaKampus) for (let i = 0; i < 14; i++) t(diKampus, KX + 13 + i * 0.8, 12.6, 1.62); if (adaKos) p.push([-2343.07 - CX, -4500.52 - CZ, 0.2], [-2343.07 - CX, -4499.52 - CZ, 0.2]); p.push(...J.parkir.slice(0, sentuh ? 24 : 60));
   const N = sentuh ? 14 : 30, DEKAT = sentuh ? 2 : 4, a = armada(skuter(false), DEKAT, WMOTOR), a2 = armada(skuter(false, false), N - DEKAT, WMOTOR); for (const [x, z] of p) bulat.push([x, z, 0.36]); // hanya motor parkir terdekat yang digambar
-  aturParkir = f => { const d = p.map(q => [Math.hypot(q[0] - f.x, q[1] - f.z), q]).filter(q => q[0] < 95).sort((u, v) => u[0] - v[0]).slice(0, N); d.forEach(([, q], i) => { const [x, z, r] = q, w = p.indexOf(q); if (i < DEKAT) a.taruh(i, x, DASAR + 0.03, z, r, w); else a2.taruh(i - DEKAT, x, DASAR + 0.03, z, r, w); }); a.kirim(Math.min(DEKAT, d.length)); a2.kirim(Math.max(0, d.length - DEKAT)); };
+  aturParkir = f => { const d = p.map(q => [Math.hypot(q[0] - f.x, q[1] - f.z), q]).filter(q => q[0] < 95).sort((u, v) => u[0] - v[0]).slice(0, N); d.forEach(([, q], i) => { const [x, z, r] = q, w = p.indexOf(q); if (i < DEKAT) a.taruh(i, x, tinggi(x, z) + 0.03, z, r, w); else a2.taruh(i - DEKAT, x, tinggi(x, z) + 0.03, z, r, w); }); a.kirim(Math.min(DEKAT, d.length)); a2.kirim(Math.max(0, d.length - DEKAT)); };
   // Mobil: tiga parkir di kampus, sisanya berjalan menyusuri jalan besar. Posisinya hanya bergantung pada detik video.
   mobil ??= buatMpv(uRem, uDepan, { kasar: hp ? 0.075 : 0.05, ringan: hp }); const nJ = hp ? 9 : 22, m = mobil.armada(3 + nJ, WMOBIL, adegan), diam = []; if (adaKampus) for (const [a, b, r] of [[15, 12.4, 1.57], [18.2, 12.4, 1.57], [24.6, 12.4, -1.57]]) { const [x, z] = diKampus.ke(KX - a, b), q = r + diKampus.putar; diam.push([x, z, q]); for (const d of [-1.2, 0, 1.2]) bulat.push([x + Math.cos(q) * d, z - Math.sin(q) * d, 0.95]); }
-  const lin = jalurKendaraan(J.jalan.filter(j => j.k <= 4 && j.p.length > 1), nJ, acak); lalin = (t, p) => { let n = 0; for (const [x, z, r] of diam) m.taruh(n++, x, DASAR + 0.04, z, r); const dekat = [];
-    for (const c of lin) { if (c.sembunyi) continue; const s = ((c.s0 + c.v * t) % c.L + c.L) % c.L, a = titikJalur(c, s - 1.4), b = titikJalur(c, s + 1.4), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, hx = (b[0] - a[0]) / l, hz = (b[1] - a[1]) / l, x = (a[0] + b[0]) / 2 - hz * c.g, z = (a[1] + b[1]) / 2 + hx * c.g, d = Math.hypot(x - p.x, z - p.z); if (d > 420) continue; m.taruh(n++, x, DASAR + 0.075, z, Math.atan2(-hz, hx), Math.max(0.01, Math.min(1, s / 4, (c.L - s) / 4))); dekat.push([d, x, z, hx, hz]); }
+  const lin = jalurKendaraan(J.jalan.filter(j => j.k <= 4 && j.p.length > 1), nJ, acak); lalin = (t, p) => { let n = 0; for (const [x, z, r] of diam) m.taruh(n++, x, tinggi(x, z) + 0.04, z, r); const dekat = [];
+    for (const c of lin) { if (c.sembunyi) continue; const s = ((c.s0 + c.v * t) % c.L + c.L) % c.L, a = titikJalur(c, s - 1.4), b = titikJalur(c, s + 1.4), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, hx = (b[0] - a[0]) / l, hz = (b[1] - a[1]) / l, x = (a[0] + b[0]) / 2 - hz * c.g, z = (a[1] + b[1]) / 2 + hx * c.g, d = Math.hypot(x - p.x, z - p.z); if (d > 420) continue; m.taruh(n++, x, tinggi(x, z) + 0.075, z, Math.atan2(-hz, hx), Math.max(0.01, Math.min(1, s / 4, (c.L - s) / 4))); dekat.push([d, x, z, hx, hz]); }
     m.kirim(n); return dekat.sort((a, b) => a[0] - b[0]); };
   // Untuk suara: mobil dalam 90 m dari kamera
   D.dengarMobil = (t, p) => lin.flatMap((c, i) => { if (c.sembunyi) return []; const [x, z] = titikJalur(c, ((c.s0 + c.v * t) % c.L + c.L) % c.L); return Math.hypot(x - p.x, z - p.z) < 90 ? [[i, x, z, c.v]] : []; });
@@ -430,7 +436,7 @@ let aturParkir = () => {}, lalin = () => [];
 
 for (let i = 0; sibuk && i < 160; i++) await new Promise(r => setTimeout(r, 50)); // tunggu gambar daun dan genteng supaya tidak ada pohon gundul
 panggung.add(adegan); lapor(1);
-return Object.assign(D, { kota, J, hutan, lampu, lampuKota: ringan.lampu, ringan, cerita3D, isiPetak, aturParkir, lalin, uRem, uDepan, lantaiTanah: (x, z) => DASAR + ([1, 5].includes(J.kode(x, z)) ? 0.055 : 0) + (J.kode(x, z) === 7 ? 0.14 : 0) });
+return Object.assign(D, { kota, J, hutan, lampu, lampuKota: ringan.lampu, ringan, cerita3D, isiPetak, aturParkir, lalin, uRem, uDepan, ikutDatum: v => { D.datum = v; adegan.position.y = -v; }, lantaiTanah: (x, z) => tinggi(x, z) + ([1, 5].includes(J.kode(x, z)) ? 0.055 : 0) + (J.kode(x, z) === 7 ? 0.14 : 0) });
 };
 return D;
 }
