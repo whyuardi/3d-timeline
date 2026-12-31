@@ -7,7 +7,7 @@ import { Rakit } from './karakter.js';
 import { motorMatik } from './motor.js';
 import { gentengNyata, sofaKulit, kursiUkir, pohonKering, RB, polos } from './hiasan.js';
 import { Hutan } from './alam.js';
-import { buatTekstur, uvMeter, nyata, siapkanFoto } from './pbr.js';
+import { buatTekstur, uvMeter, nyata, siapkanFoto, LUBANG } from './pbr.js';
 import { Jogja } from './jogja.js';
 import { bangunRingan } from './ringan.js';
 import { bangunIkon } from './ikon.js';
@@ -16,6 +16,7 @@ import { buatSpbu } from './spbu.js';
 import { buatMuka } from './muka.js';
 import { siapkanTanah, ikutiTanah } from './tanah.js';
 import { bangunCandi } from './candi.js';
+import { siapkanTebing, lapangkanTebing, bangunTebing } from './tebing.js';
 import { isiPantai } from './pantai.js';
 
 // Menyambung potongan jalan sekelas menjadi jalur panjang untuk kendaraan
@@ -111,7 +112,7 @@ if (isiLama) { D.ringan?.udara.buang(); panggung.remove(isiLama); isiLama.traver
  }); isiLama = null; }
 const adegan = isiLama = new THREE.Group(), [CX, CZ] = kota.pusat, ada = (x, z, r) => kota.blok.some(b => x - CX > b[0] - r && x - CX < b[1] + r && z - CZ > b[2] - r && z - CZ < b[3] + r); benih = 42;
 const adaKos = ada(-2352, -4513, 0), adaKampus = ada(-2159, -4712, 20), adaKT = ada(-2571, -4342, 0);
-bumi = D.bumi = await siapkanTanah(kota, { hp }); D.datum = 0; siluet.visible = merapi.visible = bumi.datar;
+bumi = D.bumi = await siapkanTanah(kota, { hp }); D.datum = 0; siluet.visible = merapi.visible = bumi.datar; const tebing = bumi.datar ? [] : siapkanTebing(kota, bumi, ARAH); lapangkanTebing(kota, tebing, LUBANG);
 lapor(0.1, 'Menyusun rumah dan jalan'); await jeda();
 const kotak = [], bulat = [], tembok = [];
 
@@ -314,8 +315,8 @@ if (adaKT) { const { kotak, tembok, bulat, semak, lampu, bendera, lantaiPaving, 
   for (const [x, z, s] of [[-5.6, -23.1, 0.5], [5.7, -22.8, 0.55], [5.4, -21.3, 0.42]]) semak.push([KT.x + x, DASAR, z, s]);
   bendera(KT.x + 1.9, -21.2, '#c81e28', 4.6, true);
 }
-J.namai = kota.papan; J.bangun({ lantai: J.lantai }); D.lapangkan(); lampu.push(...J.lampu); lapor(0.4, 'Menggambar kotanya'); await jeda();
-const ringan = bangunRingan(kota, { DASAR, T, nyata, hp, induk: adegan, bumi, rupa: bumi.rupa }); bangunCandi(kota, { DASAR, nyata, T, induk: adegan, bumi, hp }); isiPantai(kota, { DASAR, induk: adegan, bumi, J, hp }); bulat.push(...J.bulat);
+J.namai = kota.papan; if (kota.bandara?.length) J.larang = kota.diBandara; J.bangun({ lantai: J.lantai }); D.lapangkan(); lampu.push(...J.lampu); lapor(0.4, 'Menggambar kotanya'); await jeda();
+const ringan = bangunRingan(kota, { DASAR, T, nyata, hp, induk: adegan, bumi, rupa: bumi.rupa }); bangunCandi(kota, { DASAR, nyata, T, induk: adegan, bumi, hp }); isiPantai(kota, { DASAR, induk: adegan, bumi, J, hp }); D.tebing = bangunTebing(tebing, { DASAR, nyata, T, induk: adegan, bumi, hp }); bulat.push(...J.bulat);
 const pomRinci = kota.ikon.filter(i => i.id === 'spbu' && kota.titik.some(([x, z]) => Math.hypot(x - i.x, z - i.z) < 30)).slice(0, 3), ikon = bangunIkon({ ...kota, ikon: kota.ikon.filter(i => !pomRinci.includes(i)), diBlok: kota.diBlok }, { DASAR, nyata, GENTENG, LAMPU, kaca, induk: adegan }); lampu.push(...ikon.lampu);
 D.spbu = pomRinci.map(i => { const m = new THREE.Matrix4().makeRotationY(i.putar).setPosition(i.x, DASAR, i.z), s = buatSpbu(adegan, m, { T, ringan: sentuh, nomor: String(i.ket || 'SPBU').slice(0, 16) }); lampu.push(...s.lampu); return s; });
 for (const m of J.mukaU) { const s = buatMuka(adegan, m, { T, DASAR, ringan: sentuh, daun: J.daunPot(), GENTENG }); lampu.push(...s.lampu); D.spbu.push(s); } // muka usaha ikut menyala dan memantul seperti SPBU
@@ -330,7 +331,7 @@ const hiasDekat = (m, x, z, r = 85) => { m.userData.dekat = [x, z, r]; m.visible
 if (atapGelap.length) { const m = new THREE.Mesh(mergeGeometries(atapGelap), GENTENG.clone()); m.material.color.set('#8f6a5a'); nyata(m.material, 'atap'); m.material.side = THREE.DoubleSide; m.castShadow = m.receiveShadow = true; adegan.add(m); }
 if (atapGeo.length) { const m = new THREE.Mesh(mergeGeometries(atapGeo), nyata(GENTENG.clone(), 'atap')); m.material.side = THREE.DoubleSide; m.castShadow = m.receiveShadow = true; adegan.add(m); }
 
-if (!bumi.datar) { ikutiTanah(adegan, bumi.h); for (const q of lampu) q[1] += bumi.h(q[0], q[2]); }
+if (!bumi.datar) { ikutiTanah(adegan, bumi.h); for (const q of lampu) q[1] += bumi.h(q[0], q[2]); } lampu.push(...D.tebing.lampu);
 lapor(0.75, 'Menanam pohon'); await jeda();
 const boneka = new THREE.Object3D();
 function sebar(geo, mat, titik, bayang = false) {

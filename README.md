@@ -4,7 +4,7 @@
 
 Web untuk mengubah tempat-tempat dalam hidupmu menjadi video tegak 9:16. Pilih 1 sampai 6 tempat di peta, dunia 3D dan gerak kameranya dibuat otomatis, lalu simpan sebagai MP4 untuk Story atau Reels.
 
-Petanya mencakup Kota Yogyakarta dan sekitarnya, kira-kira 10 x 11 km dari Sleman sampai Bantul: 305 ribu bangunan, 31 ribu ruas jalan, serta 8 ribu nama tempat dan jalan yang bisa dicari. Pencariannya memaklumi salah ketik dan singkatan, mendahulukan yang dekat, dan menerima koordinat dari Google Maps.
+Petanya mencakup seluruh Daerah Istimewa Yogyakarta, dari Merapi sampai pantai selatan: 1,77 juta bangunan, 152 ribu ruas jalan, serta 19 ribu nama tempat dan jalan yang bisa dicari. Pencariannya memaklumi salah ketik dan singkatan, mendahulukan yang dekat, dan menerima koordinat dari Google Maps.
 
 ## Yang menarik di dalamnya
 
@@ -16,6 +16,8 @@ Petanya mencakup Kota Yogyakarta dan sekitarnya, kira-kira 10 x 11 km dari Slema
 - **Kampung dari denah asli.** Denah bangunan dan jalan berasal dari OpenStreetMap. Atap, jendela, teras, dan pagar dibuat prosedural.
 - **Satu kota di HP.** Peta dipotong menjadi petak kecil. Bangunan rinci hanya dibuat di sekitar tempat pilihan; sisanya digambar sebagai rumah ringan dengan instancing, jadi ratusan ribu bangunan muat dalam beberapa panggilan gambar.
 - **Tempat yang dikenali.** Monjali, Tugu, Pagelaran Keraton, Vredeburg, Stasiun Tugu, Masjid Gedhe, Taman Sari, Gedung Pusat UGM, Grha Sabha, plengkung, stadion, dan semua SPBU punya model sendiri (`ikon.js`). Masjid, gereja, sekolah, dan mal dibentuk menurut jenisnya, dan gedung pilihan diberi papan nama.
+- **Bentang alam.** Tanah berbukit, laut, dan gunung mengikuti data ketinggian. Tebing Breksi, gua, luweng, dan air terjun dibuat di `tebing.js`, dan arahnya mengikuti kemiringan lereng aslinya.
+- **Bandara YIA.** Denah terminal, landasan, dan tempat parkir pesawat dari OpenStreetMap; menara dan kanopi kawungnya dari keterangan tertulis (`bandara.js`).
 - **Muka menurut jenis tempat.** Kafe, warung, toko, hotel, sekolah, kantor, kos, dan rumah pilihan mendapat etalase atau teras sendiri (`muka.js`): ruang sungguhan di balik kaca, plang dengan nama dari peta, parkiran, dan tanaman. Kamera lalu maju mendekati pintunya.
 - **Terbang tinggi.** Tempat yang berjarak lebih dari 900 meter disambung dengan adegan terbang di atas kota.
 - **Lokasi pribadi disamarkan.** Titik rumah, kos, dan kontrakan di peta penutup digeser ke jalan sekitar 45 sampai 95 meter.
@@ -60,6 +62,8 @@ Titik nol koordinat ada di bagian atas skrip. Nama yang tampak seperti hunian pr
 | `ringan.js` | Kota versi ringan di luar kawasan rinci |
 | `peta/` | Data peta seluruh Daerah Istimewa Yogyakarta: denah OpenStreetMap dan Overture Maps, ketinggian Copernicus DEM |
 | `tanah.js`, `bumi.js` | Tinggi tanah, laut, dan gunung di kejauhan. Kalau sekitar tempat pilihan nyaris datar, kotanya dibiarkan datar |
+| `tebing.js` | Tebing Breksi, gua, luweng, dan air terjun |
+| `bandara.js` | Bandara YIA dan pesawatnya |
 | `candi.js`, `pantai.js` | Candi batu dari denah aslinya; payung dan perahu di pantai |
 | `alat/` | Pengolah peta (`olah_peta.py`) dan ketinggian (`olah_tanah.py`) |
 | `alat/olah_peta.py` | Mengubah berkas `.osm.pbf` menjadi isi `peta/` |
@@ -76,8 +80,10 @@ Chrome, Edge, atau Safari terbaru dengan WebGL2 dan WebCodecs. Kalau pengode vid
 
 ## Batas versi ini
 
-- Wilayahnya baru Kota Yogyakarta dan sekitarnya.
-- Tanahnya datar, tanpa beda tinggi.
+- Wilayahnya baru Daerah Istimewa Yogyakarta.
+- Tebing, gua, luweng, air terjun, gapura Ratu Boko, dan terminal YIA dibuat dari denah dan keterangan tertulis, belum dicocokkan dengan foto atau diukur di lapangan. Candi yang di peta hanya berupa titik memakai ukuran perkiraan.
+- Muka mal, spanduknya, dan pesawat di bandara adalah karangan, tanpa logo merek.
+- Di perjalanan jauh, rumah digambar sampai beberapa kilometer di kiri kanan lintasan. Letak dan ukurannya dari peta, bentuknya disederhanakan.
 - Hampir semua bangunan di OpenStreetMap hanya punya denah, tanpa tinggi atau jenis, jadi bentuk rumah dan gedung biasa adalah perkiraan. Model ikon disederhanakan dan belum diukur di lapangan. Kos, gedung depan UTY, dan kontrakan dimodelkan khusus.
 - Etalase, isi toko, teras, dan warna plang adalah karangan menurut jenis tempat, bukan tiruan aslinya. Tempat yang di peta hanya berupa titik diberi bangunan sederhana kalau lahannya kosong.
 - Lampu jalan, mobil, dan lampu sorot bangunan adalah hiasan, bukan data peta.

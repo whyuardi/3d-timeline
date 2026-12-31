@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { utama, ubinTanah, tanahJauh, buka } from './kota.js';
 import { nyata } from './pbr.js';
+import { JENIS } from './tebing.js';
 
 const UBIN = 8000, RAPAT = 40, N = UBIN / RAPAT + 1, jepit = (x, a, b) => Math.min(b, Math.max(a, x)), licin = (a, b, x) => { const t = jepit((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const acakDi = (x, z, n = 0) => { const s = Math.sin(x * 12.9898 + z * 78.233 + n * 37.719) * 43758.5453; return s - Math.floor(s); };
@@ -17,11 +18,11 @@ export async function siapkanTanah(kota, { hp = false } = {}) {
   const asli = (x, z) => { const X = x + CX, Z = z + CZ, i = Math.floor(X / UBIN), j = Math.floor(Z / UBIN), t = T.get(i + ',' + j); if (!t) return kasar(X, Z); const u = jepit((X - i * UBIN) / RAPAT, 0, N - 1.001), v = jepit((Z - j * UBIN) / RAPAT, 0, N - 1.001), a = Math.floor(u), b = Math.floor(v), p = u - a, q = v - b, k = b * N + a; return ((t[k] * (1 - p) + t[k + 1] * p) * (1 - q) + (t[k + N] * (1 - p) + t[k + N + 1] * p) * q) / 10; };
   // Garis pantai di dekat tempat pilihan
   const pantai = []; for (const a of U.pantai) { const p = buka(a, 0).map(([x, z]) => [x - CX, z - CZ]); for (let i = 1; i < p.length; i++) if (Math.min(dekatW(...p[i - 1]), dekatW(...p[i])) < 3200) pantai.push([p[i - 1], p[i]]); }
-  if (kota.rentang < 7000 && !pantai.length) { // Kota: kalau tanahnya nyaris satu bidang datar, tidak perlu dibentuk
+  if (kota.rentang < 7000 && !pantai.length && !kota.alam?.some(a => JENIS[a])) { // Kota: kalau tanahnya nyaris satu bidang datar, tidak perlu dibentuk
     const P = []; for (const [a, b] of titik) for (let i = -8; i <= 8; i++) for (let j = -8; j <= 8; j++) { const x = a + i * 120, z = b + j * 120; P.push([x, z, asli(x, z)]); } let n = P.length, mx = 0, mz = 0, mh = 0; for (const [x, z, h] of P) { mx += x / n; mz += z / n; mh += h / n; } let xx = 0, zz = 0, xz = 0, xh = 0, zh = 0; for (const [x, z, h] of P) { const a = x - mx, b = z - mz, c = h - mh; xx += a * a; zz += b * b; xz += a * b; xh += a * c; zh += b * c; } const D = xx * zz - xz * xz || 1, ax = (xh * zz - zh * xz) / D, az = (zh * xx - xh * xz) / D; let s = 0; for (const [x, z, h] of P) s += (h - mh - ax * (x - mx) - az * (z - mz)) ** 2; if (Math.hypot(ax, az) < 0.03 && Math.sqrt(s / n) < 4.5) return DATAR; }
   const rupa = await new Promise((ya, tidak) => { const g = new Image(); g.onload = () => ya(g); g.onerror = () => tidak(new Error('peta/rupa.jpg')); g.src = 'peta/rupa.jpg'; });
   // Lantai di sekitar tempat
-  const lantai = titik.map(([x, z], i) => { const b = kota.blok.find(k => x >= k[0] && x <= k[1] && z >= k[2] && z <= k[3]), r = b ? Math.min(b[1] - b[0], b[3] - b[2]) / 2 : 160, r1 = kota.alam?.[i] ? 34 : Math.max(62, r * 0.55); return { x, z, r1, r2: r1 + (kota.alam?.[i] ? 60 : 120), h: Math.max(asli(x, z), kota.alam?.[i] === 'Pantai' ? 2.2 : 1.6) }; });
+  const lantai = titik.map(([x, z], i) => { const b = kota.blok.find(k => x >= k[0] && x <= k[1] && z >= k[2] && z <= k[3]), r = b ? Math.min(b[1] - b[0], b[3] - b[2]) / 2 : 160, bandara = kota.ikon.some(k => k.id === 'yia' && Math.hypot(k.x - x, k.z - z) < 260), khas = JENIS[kota.alam?.[i]], r1 = bandara ? 480 : khas ? khas.r1 : kota.alam?.[i] ? 34 : Math.max(62, r * 0.55); return { x, z, r1, r2: r1 + (bandara ? 260 : kota.alam?.[i] ? 60 : 120), h: Math.max(asli(x, z), kota.alam?.[i] === 'Pantai' ? 2.2 : 1.6) }; });
   const jarakPantai = (x, z) => { let d = 1e9; for (const [[a, b], [c, e]] of pantai) { const l = (c - a) ** 2 + (e - b) ** 2 || 1, t = jepit(((x - a) * (c - a) + (z - b) * (e - b)) / l, 0, 1), q = Math.hypot(x - a - (c - a) * t, z - b - (e - b) * t); if (q < d) d = q; } return d; };
   const bentuk = (x, z) => { let h = asli(x, z); if (h < 0) return h; let w = 0, s = 0, m = 0; for (const q of lantai) { const d = Math.hypot(x - q.x, z - q.z); if (d > q.r2) continue; const k = 1 - licin(q.r1, q.r2, d); s += k * q.h; w += k; m = Math.max(m, k); } if (w > 0) h += (s / w - h) * m; if (pantai.length && h < 60) { const d = jarakPantai(x, z); if (d < 34) h = Math.min(h, Math.max(0.25 + d * 0.085, h * licin(6, 34, d))); } return Math.max(0.2, h); };
   // Kisi: rapat di dekat tempat, makin jarang ke luar

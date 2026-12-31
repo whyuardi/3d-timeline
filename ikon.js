@@ -2,6 +2,7 @@
 // Tiap model memakai ruang sendiri: x ke kanan, y ke atas, z ke depan (arah muka bangunan).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { yia } from './bandara.js';
 const PUTIH = '#e6e2d6', KREM = '#e9dcc0', ABU = '#b9b5aa', MERAH = '#c8262b', GENTENG = '#b98a78', EMAS = '#d8a433', KAYU = '#6b4630', DAUN = '#5f7f38';
 const TEDUH = '#d8d3c5', w = new THREE.Color(), V = (...a) => new THREE.Vector3(...a);
 
@@ -31,6 +32,17 @@ class Rakit {
 }
 
 const MODEL = {
+  yia,
+  boko(R) { // Dua baris gapura batu di punggung bukit: tiga paduraksa di depan, lima di belakang. Atap utamanya sudah hilang.
+    const B = ['#8a8178', '#9b9187', '#77706a', '#a89d90'], k = (l, t, d, x, y, z, n = 0) => R.kotak(l, t, d, x, y, z, B[Math.abs(Math.round(x * 3 + y * 5 + z * 7 + n)) % 4]), ratna = (x, y, z, s) => R.putar([[0.5 * s, 0], [0.5 * s, 0.15 * s], [0.34 * s, 0.25 * s], [0.46 * s, 0.5 * s], [0.3 * s, 0.85 * s], [0.08 * s, 1.25 * s], [0, 1.3 * s]], 10, x, y, z, B[1]);
+    const gapura = (x, z, y, l, t, atap) => { const p = l * 0.27, bk = l - 2 * p; for (const e of [-1, 1]) { const u = x + e * (l - p) / 2; k(p + 0.5, 0.5, 4.3, u, y, z); k(p + 0.25, 0.35, 4, u, y + 0.5, z, 1); for (let i = 0; i < 6; i++) k(p - (i % 2) * 0.07, (t - 1.9) / 6, 3.5 - (i % 2) * 0.07, u, y + 0.85 + i * (t - 1.9) / 6, z, i); k(0.35, t - 2.2, 3.8, u - e * (p / 2 - 0.18), y + 0.85, z, 2); } k(l + 0.1, 0.5, 3.7, x, y + t - 1.05, z); k(l + 0.7, 0.3, 4.3, x, y + t - 0.55, z, 1); k(l + 1.1, 0.28, 4.7, x, y + t - 0.25, z, 2); k(bk + 0.9, 0.5, 0.3, x, y + t - 1.7, z + 1.85, 3); k(bk + 0.9, 0.5, 0.3, x, y + t - 1.7, z - 1.85, 3);
+      if (atap) { let q = l * 0.84, y1 = y + t; for (let i = 0; i < 3; i++) { k(q, 0.75, 3.4 - i * 0.65, x, y1, z, i); k(q + 0.35, 0.22, 3.7 - i * 0.65, x, y1 + 0.75, z, i + 1); for (const e of [-1, 1]) for (const f of [-1, 1]) ratna(x + e * q * 0.43, y1 + 0.95, z + f * (1.3 - i * 0.28), 0.62); y1 += 0.95; q *= 0.72; } ratna(x, y1, z, 1.35); } else for (let i = 0; i < 5; i++) k(0.8 + i % 3 * 0.35, 0.3 + i % 2 * 0.25, 1, x + (i - 2) * l * 0.19, y + t, z + (i % 3 - 1) * 0.9, i); };
+    // Teras bertingkat, tangga, dan dinding penahan; muka gapura menghadap barat
+    k(39, 1.15, 28, 0, 0, -4); k(39.6, 0.22, 28.6, 0, 1.12, -4, 1); k(36, 1.1, 14, 0, 1.3, -9.5, 2); k(36.5, 0.2, 14.5, 0, 2.35, -9.5, 3);
+    for (const [xs, z, n, y, l] of [[[-9, 0, 9], 10, 6, 0, 3.6], [[-9, 0, 9], -2.4, 6, 1.32, 3]]) for (const x of xs) { for (let i = 0; i < n; i++) k(l, (i + 1) * 1.28 / n, 0.42, x, y, z + (n - i) * 0.42, i); for (const e of [-1, 1]) k(0.55, 1, n * 0.42 + 0.4, x + e * (l / 2 + 0.3), y, z + n * 0.21, 2); }
+    gapura(0, 6, 1.34, 6.6, 5.6, false); for (const e of [-1, 1]) gapura(e * 9, 6, 1.34, 5, 4.7, true); gapura(0, -7.5, 2.55, 6.2, 6, false); for (const e of [-1, 1]) { gapura(e * 7.8, -7.5, 2.55, 4.6, 5.1, true); gapura(e * 14.4, -7.5, 2.55, 4.2, 4.3, true); }
+    for (const e of [-1, 1]) for (let i = 0; i < 3; i++) k(6, 0.45 + (i % 2) * 0.35, 0.9, e * (16 - i * 0.2), 1.34 + i * 0.4, 6, i); for (let i = 0; i < 26; i++) { const a = Math.sin(i * 12.9) * 43758.5, f = a - Math.floor(a), b = Math.sin(i * 78.2) * 43758.5, h = b - Math.floor(b); k(0.9 + f * 0.6, 0.45, 0.6, (f - 0.5) * 44, 0, 14 + h * 7, i); }
+  },
   monjali(R) { // Kerucut setinggi 31,8 m dengan kaki melebar, delapan bukaan, dan tiang bendera di puncak
     const P = [[37.5, 0], [37.5, 0.9], [36, 1.2], [35, 2.4], [29.5, 5], [23.5, 8.6], [17.6, 13], [12, 18.2], [7.4, 23.4], [3.6, 28.4], [1.7, 31], [0.02, 31.8]]; R.putar(P, 32, 0, 0, 0, '#c9cac5', 'panel', true);
     R.putar([[41, 0], [41, 0.7], [39.4, 0.7], [37, 0.75]], 48, 0, 0, 0, '#a7a49a'); for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2; for (let k = 3; k < P.length - 2; k++) { const [r0, y0] = P[k], [r1, y1] = P[k + 1], g = new THREE.BoxGeometry(0.16, Math.hypot(r1 - r0, y1 - y0), 0.16).rotateX(-Math.atan2(r0 - r1, y1 - y0)).translate(0, (y0 + y1) / 2 + 0.04, (r0 + r1) / 2 + 0.04).rotateY(a); R.isi(g, '#abada8', 'panel'); } }

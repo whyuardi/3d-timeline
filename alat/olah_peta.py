@@ -8,6 +8,7 @@ Ketinggian tanah dan gambar rupa bumi dibuat oleh alat/olah_tanah.py.
 
 Satuan desimeter dari titik nol kota; x ke timur, z ke selatan. Titik koordinat ditulis sebagai selisih dari titik sebelumnya.
   peta/r_i_j.json  bangunan rinci dan pohon, per 1 km
+  peta/j_i_j.bin   letak, ukuran, dan arah kasar tiap bangunan, 4 byte per bangunan, per 8 km, untuk perjalanan jauh
   peta/k_i_j.json  jalan, air, lahan, dan bangunan berdenah rumit, per 2 km
   peta/k_i_j.bin   kotak pembungkus tiap bangunan, 10 byte per bangunan, per 2 km
   peta/utama.json  jalan besar dan sungai untuk peta yang diperkecil
@@ -22,7 +23,7 @@ from shapely import wkb
 tanda = id  # penanda objek tag, karena nama `id` dipakai untuk model ikon
 NOL = (110.375, -7.79)
 F = math.cos(math.radians(7.75)) * 111320
-RINCI, KASAR = 10000, 20000
+RINCI, KASAR, UBIN = 10000, 20000, 80000
 JALAN = {'trunk': 0, 'motorway': 0, 'primary': 1, 'secondary': 1, 'trunk_link': 2, 'motorway_link': 2, 'primary_link': 2, 'secondary_link': 2, 'tertiary': 3, 'tertiary_link': 3, 'unclassified': 4, 'residential': 5, 'living_street': 6, 'service': 7, 'footway': 8, 'path': 8, 'pedestrian': 8, 'steps': 8, 'cycleway': 8, 'track': 9, 'construction': 10}
 LAHAN = {'farmland': 0, 'orchard': 1, 'wood': 1, 'forest': 1, 'scrub': 1, 'grassland': 2, 'grass': 2, 'meadow': 2, 'park': 2, 'garden': 2, 'pitch': 2, 'cemetery': 2, 'greenery': 2, 'water': 3, 'aquaculture': 3, 'basin': 3, 'reservoir': 3}
 # Bangunan dan jalan yang diganti model khusus: persegi [x0, x1, z0, z1] dalam meter
@@ -43,6 +44,8 @@ IKON = [
     ('plengkung', r'plengkung nirbaya', 'Plengkung Nirbaya', (0.1, 1), 9.5, '', []),
     ('plengkung', r'plengkung tarunasura', 'Plengkung Tarunasura', (0, -1), 9.5, '', []),
     ('tamansari', r'^taman ?sari|^water castle', (-1764.5, 2212.5, 34, 66), (-0.17, 0.985), 10, '', [(-1783, -1746, 2180, 2246)]),
+    ('yia', r'^bandar udara internasional yogyakarta$', (-34858, 12042, 470, 376), (0.35, -0.937), 24, '', []),
+    ('boko', r'ratu ?boko', (12601.5, -2187.5, 27, 42), (-1, 0), 10, '', []),
     ('prambanan', r'^(candi|kompleks candi|taman wisata candi) prambanan$|^candi (siwa|shiva)$', (12829, -4201.5, 104, 104), (1, 0), 47, 'candi', []),
     ('gsp', r'grha sabha', 'Grha Sabha Pramana UGM', (-0.286, 0.958), 30, '', []),
     ('gedungpusat', r'^universitas gadjah mada$|kantor pusat universitas gadjah|balairung ugm', 'Kantor Pusat Universitas Gadjah Mada', (-0.286, 0.958), 24, '', []),
@@ -143,7 +146,7 @@ def tambal(berkas, B, batas):
 
 
 class Baca(osmium.SimpleHandler):
-    def __init__(s): super().__init__(); s.b, s.j, s.p, s.air, s.lahan, s.pohon, s.benteng, s.pantai, s.wilayah = [], [], [], [], [], [], [], [], {}
+    def __init__(s): super().__init__(); s.b, s.j, s.p, s.air, s.lahan, s.pohon, s.benteng, s.pantai, s.wilayah, s.bandara = [], [], [], [], [], [], [], [], {}, []
     def node(s, n):
         if not n.tags: return
         t = dict(n.tags); q = m(n.location.lon, n.location.lat)
@@ -152,6 +155,7 @@ class Baca(osmium.SimpleHandler):
     def way(s, w):
         t = dict(w.tags)
         if t.get('natural') == 'coastline': s.pantai.append([m(n.lon, n.lat) for n in w.nodes if n.location.valid()])
+        if t.get('aeroway') in ('runway', 'taxiway') and t.get('area') != 'yes': s.bandara.append([0 if t['aeroway'] == 'runway' else 1, [m(n.lon, n.lat) for n in w.nodes if n.location.valid()]])
         if t.get('wall') == 'castle_wall' and 'barrier' in t: s.benteng.append([m(n.lon, n.lat) for n in w.nodes if n.location.valid()])
         if t.get('highway') in JALAN or t.get('waterway') in ('river', 'canal', 'stream') or t.get('natural') == 'tree_row':
             P = [m(n.lon, n.lat) for n in w.nodes if n.location.valid()]; P = [p for i, p in enumerate(P) if not i or p != P[i - 1]]
@@ -164,6 +168,7 @@ class Baca(osmium.SimpleHandler):
     def area(s, a):
         t = dict(a.tags)
         if t.get('boundary') == 'administrative' and t.get('admin_level') in ('5', '6') and 'name' in t: s.wilayah[t['admin_level'], t['name'], a.orig_id()] = wkb.loads(WKB.create_multipolygon(a), hex=True)
+        if t.get('aeroway') == 'apron': s.bandara += [[2, [m(n.lon, n.lat) for n in r][:-1]] for r in a.outer_rings()]
         gedung = t.get('building') not in (None, 'no'); jenis = next((LAHAN[t[k]] for k in ('landuse', 'natural', 'leisure') if t.get(k) in LAHAN), None)
         if not gedung and jenis is None and 'name' not in t: return
         for r in a.outer_rings():
@@ -174,6 +179,11 @@ class Baca(osmium.SimpleHandler):
 
 
 TINGGI_CANDI = {'Candi Siwa': 47, 'Candi Wisnu': 33, 'Candi Brahma': 33, 'Candi Nandi': 27, 'Candi Garuda': 23, 'Candi Angsa': 23, 'Candi Kalasan': 24}
+
+
+# Candi yang di peta hanya berupa titik atau lahan: lebar kaki dan tinggi dalam meter (perkiraan dari keterangan tertulis; tinggi 3 = tinggal reruntuhan)
+CANDI = {'sambi ?sari': (14, 8), r'sari\b': (17, 17), 'kedulan': (13, 9), 'gebang': (6, 8), 'kadisoka': (7, 3), 'miri': (8, 3), 'abang': (11, 3), 'palgading': (6, 3), 'morangan': (8, 3), 'gampingan': (6, 3), 'kimpulan': (6, 3), 'losari': (7, 3), 'pringtali': (6, 3)}
+NAMA_CANDI = re.compile(r'(kompleks? |kawasan |situs |museum )?candi (.+)', re.I)
 
 
 def jenis_bangunan(t, L):
@@ -187,6 +197,7 @@ def jenis_bangunan(t, L):
     n = min(n, 25); fungsi = t.get('amenity') or t.get('tourism') or t.get('office') or ''
     if re.search(r'\b(mall|supermarket|hypermart|transmart|superindo|plaza|pakuwon)\b', nama, re.I) and L > 500 and b != 'roof': return 3, n or 2
     if t.get('tourism') == 'museum' or re.match(r'museum\b', nama, re.I): return 1, min(n or 2, 3)
+    if 'tinggi_candi' in t: return 6, t['tinggi_candi']
     if b == 'temple' or t.get('historic') == 'temple': return 6, 3 if t.get('ruins') else TINGGI_CANDI.get(nama) or max(2, round(math.sqrt(L) * (1.9 if L > 60 else 2)))
     if b == 'church' or (t.get('amenity') == 'place_of_worship' and t.get('religion') in ('christian', 'catholic')): return 7, n
     if b == 'mosque' or (fungsi == 'place_of_worship' and t.get('religion', 'muslim') == 'muslim'): return 2, n
@@ -232,13 +243,17 @@ def main(sumber, tujuan, overture=None):
     rinci = collections.defaultdict(lambda: {'b': [], 'p': []}); kasar = collections.defaultdict(lambda: {'n': [''], 'j': [], 'a': [], 'l': [], 'g': []}); biner = collections.defaultdict(bytearray)
     dibuang = 0; pusat = {}
     # Jenis tempat dari titik dan lahan di peta diteruskan ke bangunan yang memuatnya
-    KUNCI = ('amenity', 'shop', 'tourism', 'religion', 'office', 'leisure'); sel = collections.defaultdict(list); tengah = lambda P: (sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P))
-    for k, (P, t) in enumerate(B.b):
-        for i in range(min(p[0] for p in P) // 500, max(p[0] for p in P) // 500 + 1):
-            for j in range(min(p[1] for p in P) // 500, max(p[1] for p in P) // 500 + 1): sel[i, j].append(k)
+    jauhB = collections.defaultdict(bytearray); KUNCI = ('amenity', 'shop', 'tourism', 'religion', 'office', 'leisure'); sel = collections.defaultdict(list); tengah = lambda P: (sum(p[0] for p in P) / len(P), sum(p[1] for p in P) / len(P))
     boko = next((P for P, t, _ in B.lahan if 'Ratu Boko' in t.get('name', '')), None)  # yang tersisa di Ratu Boko batur dan reruntuhan, bukan candi menjulang
     for P, t in B.b:
         if boko and t['building'] == 'temple' and dalam(boko, *P[0]): t['ruins'] = 'yes'
+    candi = lambda x, z, r: [(math.dist((x, z), tengah(P)), P, t) for P, t in B.b if t['building'] == 'temple' and math.dist((x, z), P[0]) < r + 400 and math.dist((x, z), tengah(P)) < r]
+    for nama, (x, z) in [(t['name'], tengah(P)) for P, t in B.b if 'name' in t] + [(t['name'], q) for q, t in B.p] + [(t['name'], tengah(P)) for P, t, _ in B.lahan if 'name' in t]:
+        c = NAMA_CANDI.fullmatch(nama.strip()); u = next((v for k, v in CANDI.items() if c and re.match(k, c[2], re.I)), None)
+        if u and not candi(x, z, 1500): s = u[0] * 5; x, z = round(x), round(z); B.b = [(P, t) for P, t in B.b if math.dist(tengah(P), (x, z)) > s * 1.6]; B.b.append(([(x - s, z - s), (x - s, z + s), (x + s, z + s), (x + s, z - s)], {'building': 'temple', 'tinggi_candi': u[1]})); print('candi ditambahkan:', nama)
+    for k, (P, t) in enumerate(B.b):
+        for i in range(min(p[0] for p in P) // 500, max(p[0] for p in P) // 500 + 1):
+            for j in range(min(p[1] for p in P) // 500, max(p[1] for p in P) // 500 + 1): sel[i, j].append(k)
     titik_lahan = []; wakil = {}  # gedung utama untuk tiap tempat bernama
     def terap(k, t):
         q = B.b[k][1]
@@ -329,6 +344,7 @@ def main(sumber, tujuan, overture=None):
         A = abs(A); j, n = jenis_bangunan(t, A); K = kotak(P)
         if K is None: continue
         rinci[int(cx // RINCI), int(cz // RINCI)]['b'].append([j, n, *selisih(P)]); x, z, a, b, r, LK = K; q = (int(x // KASAR), int(z // KASAR)); pusat[k] = (cx, cz)
+        if A > 28: u, v = int(x // UBIN), int(z // UBIN); jauhB[u, v] += struct.pack('<I', int((x - u * UBIN) / UBIN * 4095.9) | int((z - v * UBIN) / UBIN * 4095.9) << 12 | min(15, int(math.sqrt(A) / 3)) << 24 | int(r / math.pi * 15.9) << 28)
         if A / LK < 0.62 and A > 90: kasar[q]['g'].append([j, n, *selisih(P)]); continue
         biner[q] += struct.pack('<HHHHBB', round(x) - q[0] * KASAR, round(z) - q[1] * KASAR, min(65535, round(a)), min(65535, round(b)), round(r / math.pi * 255), min(31, n) | j << 5)
     for x, z in B.pohon: rinci[x // RINCI, z // RINCI]['p'] += [x, z]
@@ -375,6 +391,9 @@ def main(sumber, tujuan, overture=None):
         if not re.search(r'[A-Za-z]{2}', nama) or re.fullmatch(r'(park|taman|playground|warung|masjid|mushola|toko|hotel|parkir)', nama, re.I): return  # terlalu umum untuk dicari
         if not q and tanda(t) in wakil: x, z = titik_dalam(B.b[wakil[tanda(t)]][0])
         if g == 'SPBU' and not q: return  # pompa eceran, bukan SPBU
+        if NAMA_CANDI.fullmatch(nama) and not q and g in ('Candi', 'Tempat ibadah', 'Wisata', 'Bersejarah', 'Museum'):  # titik dipindah ke candinya sendiri
+            c = [v for v in candi(x, z, 900)]; c = min(c, key=lambda v: v[0] / 10 - 2 * jenis_bangunan(v[2], abs(luas(v[1])))[1]) if c else None
+            if c: x, z = tengah(c[1]); g = 'Candi' if g != 'Museum' else g; bobot = max(bobot, 2)
         if g == 'Pantai': x, z = ke_pasir(x, z)
         if not g or PRIBADI.search(nama) or not 2 < len(nama) < 60: return
         kunci = nama.lower()
@@ -398,12 +417,14 @@ def main(sumber, tujuan, overture=None):
     for (i, j), d in rinci.items(): tulis(f'r_{i}_{j}.json', d)
     for (i, j), d in kasar.items(): tulis(f'k_{i}_{j}.json', d)
     for i, j in kasar: open(os.path.join(tujuan, f'k_{i}_{j}.bin'), 'wb').write(biner.get((i, j), b''))
+    for (i, j), d in jauhB.items(): open(os.path.join(tujuan, f'j_{i}_{j}.bin'), 'wb').write(d)
     X = [p[0] for p in pusat.values()]; Z = [p[1] for p in pusat.values()]
-    utama.update(ikon=ikon, batas=[min(X), max(X), min(Z), max(Z)], r=sorted(map(list, rinci)), k=sorted(map(list, kasar)), kec=[n for n, _ in kec], kab=[[n, *[[v for lo, la in max(getattr(g, 'geoms', [g]), key=lambda q: q.area).simplify(0.0012).exterior.coords for v in m(lo, la)]]] for n, g in kab.items()],
+    utama.update(ikon=ikon, batas=[min(X), max(X), min(Z), max(Z)], r=sorted(map(list, rinci)), k=sorted(map(list, kasar)), jb=sorted(map(list, jauhB)), kec=[n for n, _ in kec], kab=[[n, *[[v for lo, la in max(getattr(g, 'geoms', [g]), key=lambda q: q.area).simplify(0.0012).exterior.coords for v in m(lo, la)]]] for n, g in kab.items()],
+        bandara=[[k, *selisih(ringkas(P, 10))] for k, P in B.bandara if len(P) > 1],
         pantai=[selisih(ringkas(P, 25)) for P in sambung(B.pantai)], sumber='(c) OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright; Overture Maps Foundation, Microsoft, Google Open Buildings')
     for i in ikon:
         x, z = i[1] / 10, i[2] / 10; pola = i[0]
-        if i[0] != 'spbu' and not any(math.hypot(t[2] - x, t[3] - z) < 3 for t in tempat): tempat.append([{'vredeburg': 'Benteng Vredeburg', 'prambanan': 'Candi Prambanan'}.get(i[0]) or sys.exit('Belum ada nama untuk ikon ' + pola), 'Bersejarah', round(x), round(z), 3, di_kec(x * 10, z * 10)])
+        if i[0] != 'spbu' and not any(math.hypot(t[2] - x, t[3] - z) < 3 for t in tempat): tempat.append([{'vredeburg': 'Benteng Vredeburg', 'prambanan': 'Candi Prambanan', 'yia': 'Bandar Udara Internasional Yogyakarta', 'boko': 'Kawasan Candi Ratu Boko'}.get(i[0]) or sys.exit('Belum ada nama untuk ikon ' + pola), 'Bersejarah', round(x), round(z), 3, di_kec(x * 10, z * 10)])
     tulis('utama.json', utama); tulis('tempat.json', sorted(tempat, key=lambda v: -v[4]))
     print(len(ikon), 'ikon,', len(pusat), 'bangunan,', dibuang, 'diganti model,', len(B.j), 'jalan,', len(tempat), 'tempat,', len(rinci), 'petak rinci,', len(kasar), 'petak kasar')
 
