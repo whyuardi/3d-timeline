@@ -17,7 +17,7 @@ import { buatMuka } from './muka.js';
 import { siapkanTanah, ikutiTanah } from './tanah.js';
 import { bangunCandi } from './candi.js';
 import { siapkanTebing, lapangkanTebing, bangunTebing } from './tebing.js';
-import { isiPantai } from './pantai.js';
+import { isiPantai, bersihkanPantai } from './pantai.js';
 
 // Menyambung potongan jalan sekelas menjadi jalur panjang untuk kendaraan
 function jalurKendaraan(R, n, acak) {
@@ -112,7 +112,7 @@ if (isiLama) { D.ringan?.udara.buang(); panggung.remove(isiLama); isiLama.traver
  }); isiLama = null; }
 const adegan = isiLama = new THREE.Group(), [CX, CZ] = kota.pusat, ada = (x, z, r) => kota.blok.some(b => x - CX > b[0] - r && x - CX < b[1] + r && z - CZ > b[2] - r && z - CZ < b[3] + r); benih = 42;
 const adaKos = ada(-2352, -4513, 0), adaKampus = ada(-2159, -4712, 20), adaKT = ada(-2571, -4342, 0);
-bumi = D.bumi = await siapkanTanah(kota, { hp }); D.datum = 0; siluet.visible = merapi.visible = bumi.datar; const tebing = bumi.datar ? [] : siapkanTebing(kota, bumi, ARAH); lapangkanTebing(kota, tebing, LUBANG);
+bumi = D.bumi = await siapkanTanah(kota, { hp }); D.datum = 0; siluet.visible = merapi.visible = bumi.datar; const tebing = bumi.datar ? [] : siapkanTebing(kota, bumi, ARAH); lapangkanTebing(kota, tebing, LUBANG); bersihkanPantai(kota, bumi);
 lapor(0.1, 'Menyusun rumah dan jalan'); await jeda();
 const kotak = [], bulat = [], tembok = [];
 

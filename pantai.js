@@ -3,6 +3,12 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const acakDi = (x, z, n = 0) => { const s = Math.sin(x * 12.9898 + z * 78.233 + n * 37.719) * 43758.5453; return s - Math.floor(s); };
 
+// Jalan, jalur, dan selokan yang di peta digambar sampai ke bibir air dihentikan di atas pasir
+export function bersihkanPantai(kota, bumi) {
+  if (bumi.datar || !bumi.pantai.length) return; const saring = l => l.flatMap(j => { if (!j.p.some(([x, z]) => Math.abs(bumi.laut(x, z)) < 120)) return [j]; const o = []; let k = null; j.p.forEach(([x, z], i) => { const [u, v] = i ? j.p[i - 1] : [x, z], n = i ? Math.max(1, Math.ceil(Math.hypot(x - u, z - v) / 6)) : 1; for (let q = i ? 1 : n; q <= n; q++) { const a = u + (x - u) * q / n, b = v + (z - v) * q / n; if (bumi.laut(a, b) < 26) k = null; else { if (!k) o.push(k = []); k.push([a, b]); } } }); return o.filter(p => p.length > 1).map(p => ({ ...j, p })); });
+  kota.data.jalan = saring(kota.data.jalan); kota.data.air = saring(kota.data.air); kota.air = saring(kota.air); const dekat = ([x, z]) => kota.titik.some(([a, b]) => Math.hypot(a - x, b - z) < 1500); kota.jalan = kota.jalan.flatMap(j => j.p.some(dekat) ? saring([j]) : [j]);
+}
+
 export function isiPantai(kota, { DASAR, induk, bumi, J, hp }) {
   if (bumi.datar || !bumi.pantai.length) return; const akar = new THREE.Group(); akar.userData.sudah = true; induk.add(akar);
   const W = (g, c) => { g = g.index ? g.toNonIndexed() : g; g.deleteAttribute('uv'); const k = new THREE.Color(c), n = g.attributes.position.count, w = new Float32Array(n * 3); for (let i = 0; i < n; i++) w.set([k.r, k.g, k.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(w, 3)); return g; }, mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, side: THREE.DoubleSide });

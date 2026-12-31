@@ -72,12 +72,12 @@ export class Efek {
     this.mAo = bahan({ tD: null, proy: new THREE.Matrix4(), balikP: new THREE.Matrix4(), px: new THREE.Vector2() }, `
       varying vec2 vUv;uniform sampler2D tD;uniform mat4 proy,balikP;uniform vec2 px;
       vec3 P(vec2 u){vec4 v=balikP*vec4(vec3(u,texture2D(tD,u).r)*2.-1.,1.);return v.xyz/v.w;}
-      void main(){vec3 p=P(vUv);float z=-p.z;if(z>95.){gl_FragColor=vec4(1.,1.,0.,1.);return;}
+      void main(){vec3 p=P(vUv);float z=-p.z;if(z>60.){gl_FragColor=vec4(1.,sqrt(min(z/100.,1.)),0.,1.);return;}
         vec3 a=P(vUv+vec2(px.x,0.))-p,b=p-P(vUv-vec2(px.x,0.)),c=P(vUv+vec2(0.,px.y))-p,d=p-P(vUv-vec2(0.,px.y));vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));
         float g=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832,o=0.,w=0.;
-        for(int i=0;i<CONTOH;i++){float f=(float(i)+.5)/float(CONTOH),R=mix(.12,1.5,f*f),s=g+float(i)*2.39996;vec2 u=vUv+vec2(cos(s)*proy[0][0],sin(s)*proy[1][1])*R*.5/max(z,.6);vec3 v=P(u)-p;float l=length(v);
+        for(int i=0;i<CONTOH;i++){float f=(float(i)+.5)/float(CONTOH),R=mix(.12,1.5,f*f),s=g+float(i)*2.39996;vec2 u=vUv+vec2(cos(s)*proy[0][0],sin(s)*proy[1][1])*R*.5/max(z,.6);if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)continue;vec3 v=P(u)-p;float l=length(v);
           float k=smoothstep(R*2.6+.05,R*.9,l);o+=max(dot(n,v)/(l+1e-4)-.09-z*.0012,0.)*k;w+=1.;}
-        gl_FragColor=vec4(clamp(1.-o/w*2.5,0.,1.),sqrt(min(z/100.,1.)),0.,1.);}`, { CONTOH: 14 });
+        gl_FragColor=vec4(mix(clamp(1.-o/max(w,1.)*2.5,0.,1.),1.,smoothstep(25.,58.,z)),sqrt(min(z/100.,1.)),0.,1.);}`, { CONTOH: 14 });
     // Pendar: gambar diperkecil bertahap lalu dibesarkan lagi, hasilnya bulat dan lembut
     const S = '#define S(x,y) texture2D(tA,vUv+vec2(x,y)*px).rgb\n', TB = { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, transparent: true };
     this.mTurun = bahan({ tA: null, px: new THREE.Vector2(), awal: 0 }, `varying vec2 vUv;uniform sampler2D tA;uniform vec2 px;uniform float awal;\n${S}void main(){vec3 c=S(0.,0.)*.125+(S(-1.,1.)+S(1.,1.)+S(-1.,-1.)+S(1.,-1.))*.125+(S(-2.,0.)+S(2.,0.)+S(0.,2.)+S(0.,-2.))*.0625+(S(-2.,2.)+S(2.,2.)+S(-2.,-2.)+S(2.,-2.))*.03125;if(awal>.5){c=min(c,vec3(40.));float l=max(c.r,max(c.g,c.b));c*=smoothstep(.8,2.3,l);}gl_FragColor=vec4(c,1.);}`);

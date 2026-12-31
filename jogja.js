@@ -29,9 +29,10 @@ export class Jogja {
     if (this.bukit && this.bumi.pantai.length) { const o = 3; for (let x = x0; x < x1; x += o) for (let z = z0; z < z1; z += o) { const d = this.bumi.laut(x, z); if (d < 1) { g.fillStyle = 'rgb(120,0,0)'; g.fillRect(x, z, o, o); } else if (d < 52 && this.hT(x, z) < 12) { g.fillStyle = 'rgb(240,0,0)'; g.fillRect(x, z, o, o); } } } // 3 air, 6 pasir
     for (const s of this.data.sawah) if (kena(s)) isi(s, 4); for (const s of this.data.kolam) if (kena(s)) isi(s, 3);
     for (const a of this.data.air) if (kena(a.p)) garis(a.p, a.besar ? 7 : 4.4, 3);
+    g.globalCompositeOperation = 'lighter'; const hijau = (p, l) => { bentuk(p); g.lineWidth = l; g.strokeStyle = 'rgb(0,255,0)'; g.stroke(); }; for (const j of this.trotoar ?? []) if (kena(j.p)) hijau(j.p, j.l); for (const q of this.plaza ?? []) if (kena([[q.x, q.z]])) { g.beginPath(); g.arc(q.x, q.z, q.r, 0, 7); g.fillStyle = 'rgb(0,255,0)'; g.fill(); } g.globalCompositeOperation = 'source-over';
     for (const j of this.jalan) if (kena(j.p)) garis(j.p, j.l + 0.6, 1);
     for (const p of tambahan.lantai) isi(p, 5); for (const p of this.poligon) if (kena(p.p)) isi(p.p, 2);
-    const px = g.getImageData(0, 0, w, h).data, m = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) m[i] = Math.round(px[i * 4] / 40);
+    const px = g.getImageData(0, 0, w, h).data, m = new Uint8Array(w * h); for (let i = 0; i < m.length; i++) { m[i] = Math.round(px[i * 4] / 40); if (!m[i] && px[i * 4 + 1] > 128) m[i] = 8; } // 8 trotoar
     Object.assign(B, { mw: w, mh: h, m }); }
   }
   di(x, z) { for (const b of this.blok) if (x >= b.k[0] && x < b.k[1] && z >= b.k[2] && z < b.k[3]) return b; return null; }
@@ -212,6 +213,15 @@ export class Jogja {
   }
 
   // ---------- Jalan, air, dan dasar tanah ----------
+  // Trotoar hanya di jalan kota: di kiri kanannya harus ada cukup banyak bangunan
+  siapkanTrotoar() {
+    const S = 40, n = new Map(); for (const b of this.data.bangunan) { const k = Math.floor(b.p[0][0] / S) + ',' + Math.floor(b.p[0][1] / S); n.set(k, (n.get(k) ?? 0) + 1); } const ramai = (x, z) => { let s = 0; const i = Math.floor(x / S), j = Math.floor(z / S); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) s += n.get((i + a) + ',' + (j + b)) ?? 0; return s > 6; };
+    this.trotoar = []; for (const j of this.jalan) { if (j.k < 1 || j.k > 4) continue; let kini = null; for (let i = 1; i < j.p.length; i++) { const [a, b] = j.p[i - 1], [x, z] = j.p[i]; if (ramai((a + x) / 2, (b + z) / 2)) { if (!kini) this.trotoar.push(kini = { p: [j.p[i - 1]], l: j.l + (j.k < 4 ? 5 : 3) }); kini.p.push(j.p[i]); } else kini = null; } }
+    this.plaza = [...this.data.ikon.values()].filter(i => i.id === 'tugu').map(i => ({ x: i.x, z: i.z, r: 25 }));
+  }
+  // Benar kalau titik ini berada di badan jalan lain, sehingga marka jalan ini harus terputus
+  simpang(x, z, j) { for (const q of this.plaza) if (Math.hypot(x - q.x, z - q.z) < q.r) return true; for (const o of this.jalanDekat(x, z)) { if (o.j === j) continue; const { a, b, c, d, l } = o, t = ((x - a) * (c - a) + (z - b) * (d - b)) / (l * l); if (t < 0 || t > 1) continue; if (Math.abs((x - a) * (d - b) - (z - b) * (c - a)) / l < o.j.l / 2 - 0.35) return true; } return false; }
+  jalanDekat(x, z) { if (!this.petakJ) { this.petakJ = new Map(); for (const j of this.jalan) { if (j.k > 5) continue; for (let i = 1; i < j.p.length; i++) { const [a, b] = j.p[i - 1], [c, d] = j.p[i], l = Math.hypot(c - a, d - b); if (l < 0.05) continue; const r = { j, a, b, c, d, l }; for (let u = Math.floor((Math.min(a, c) - 6) / 20); u <= Math.floor((Math.max(a, c) + 6) / 20); u++) for (let v = Math.floor((Math.min(b, d) - 6) / 20); v <= Math.floor((Math.max(b, d) + 6) / 20); v++) { const k = u + ',' + v; if (!this.petakJ.has(k)) this.petakJ.set(k, []); this.petakJ.get(k).push(r); } } } } return this.petakJ.get(Math.floor(x / 20) + ',' + Math.floor(z / 20)) ?? []; }
   // Di lereng, jalan diangkat sedikit supaya tidak tembus tanah
   angkat(x, z) { if (!this.bukit) return 0; const T = (a, b) => this.hT(a, b), o = T(x, z), a = T(x + 4, z), b = T(x - 4, z), c = T(x, z + 4), d = T(x, z - 4); return Math.min(0.5, Math.max(0, (a + b) / 2 - o, (c + d) / 2 - o) * 1.2 + Math.hypot(a - b, c - d) / 8 * 0.3); }
   pita(daftar, y, mat, lebar) {
@@ -222,11 +232,12 @@ export class Jogja {
   }
   permukaan() {
     const { T, DASAR: D } = this, M = (color, t, lain = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.95, ...t, side: THREE.DoubleSide, ...lain }), tp = this.sentuh ? 1 : 3, N = (c, t, j) => basah(M(c, t), j, tp), jl = (...a) => this.basah.push(this.pita(...a)), K = (...k) => this.jalan.filter(j => k.includes(j.k));
-    this.basah = []; this.pita(K(10), D + 0.03, nyata(M('#cdb48c', T.beton), 'jalan')); this.pita(K(9), D + 0.034, nyata(M('#b49a70', T.rumput), 'jalan')); jl(K(8), D + 0.045, N('#d0c5b2', T.paving, 'paving')); jl(K(6, 7), D + 0.05, basah(this.PAVING.clone(), 'paving', tp));
+    this.basah = []; this.pita(K(10), D + 0.03, nyata(M('#cdb48c', T.beton), 'jalan')); this.pita(K(9), D + 0.034, nyata(M('#b49a70', T.rumput), 'jalan')); jl(this.trotoar, D + 0.04, N('#cfc7b8', T.paving, 'paving')); jl(K(8), D + 0.045, N('#d0c5b2', T.paving, 'paving')); jl(K(6, 7), D + 0.05, basah(this.PAVING.clone(), 'paving', tp));
     const aspal = N('#8f8c86', T.aspal, 'aspal'), besar = N('#74736f', T.aspal, 'aspal'); jl(K(4, 5), D + 0.056, aspal); jl(K(3, 2), D + 0.064, besar); jl(K(0, 1), D + 0.072, besar);
+    for (const q of this.plaza) { const G = new THREE.CircleGeometry(q.r, 72).rotateX(-Math.PI / 2).translate(q.x, D + 0.079, q.z), P = G.attributes.position, uv = G.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, P.getX(i), P.getZ(i)); const m = new THREE.Mesh(G, N('#a9a59c', T.paving, 'paving')); m.receiveShadow = true; this.adegan.add(m); this.basah.push(m); }
     // Marka
-    const cat = [], strip = (p, geser, panjang, kosong, lebar, y) => { let s = 0; for (let i = 1; i < p.length; i++) { const [a, b] = p[i - 1], [x, z] = p[i], l = Math.hypot(x - a, z - b), ux = (x - a) / l, uz = (z - b) / l; for (let d = 0; d < l;) { const f = s % (panjang + kosong), nyala = f < panjang, k = Math.min(l - d, (nyala ? panjang : panjang + kosong) - f + 1e-4); if (nyala) { const q = (t, o) => [a + ux * t - uz * (geser + o), y, b + uz * t + ux * (geser + o)], v = [q(d, -lebar / 2), q(d, lebar / 2), q(d + k, lebar / 2), q(d + k, -lebar / 2)]; for (const i of [0, 1, 2, 0, 2, 3]) cat.push(...v[i]); } d += k; s += k; } } }, angkatCat = () => { if (this.bukit) for (let i = 0; i < cat.length; i += 3) cat[i + 1] += this.angkat(cat[i], cat[i + 2]); };
-    for (const j of K(0, 1)) { strip(j.p, 0, 3, 4.5, 0.13, D + 0.082); for (const s of [-1, 1]) strip(j.p, s * (j.l / 2 - 0.25), 60, 0, 0.12, D + 0.082); } for (const j of K(3)) strip(j.p, 0, 2, 3, 0.11, D + 0.074);
+    const cat = [], strip = (j, geser, panjang, kosong, lebar, y) => { const p = j.p; let s = 0; for (let i = 1; i < p.length; i++) { const [a, b] = p[i - 1], [x, z] = p[i], l = Math.hypot(x - a, z - b), ux = (x - a) / l, uz = (z - b) / l; for (let d = 0; d < l;) { const f = s % (panjang + kosong), nyala = f < panjang, k = Math.min(l - d, 1.5, (nyala ? panjang : panjang + kosong) - f + 1e-4); if (nyala && !this.simpang(a + ux * (d + k / 2) - uz * geser, b + uz * (d + k / 2) + ux * geser, j)) { const q = (t, o) => [a + ux * t - uz * (geser + o), y, b + uz * t + ux * (geser + o)], v = [q(d, -lebar / 2), q(d, lebar / 2), q(d + k, lebar / 2), q(d + k, -lebar / 2)]; for (const i of [0, 1, 2, 0, 2, 3]) cat.push(...v[i]); } d += k; s += k; } } }, angkatCat = () => { if (this.bukit) for (let i = 0; i < cat.length; i += 3) cat[i + 1] += this.angkat(cat[i], cat[i + 2]); };
+    for (const j of K(0, 1)) { strip(j, 0, 3, 4.5, 0.13, D + 0.082); for (const s of [-1, 1]) strip(j, s * (j.l / 2 - 0.25), 60, 0, 0.12, D + 0.082); } for (const j of K(3)) strip(j, 0, 2, 3, 0.11, D + 0.074);
     angkatCat(); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(cat, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, basah(new THREE.MeshStandardMaterial({ color: '#efede6', roughness: 0.8, side: THREE.DoubleSide }), 'cat', tp)); m.receiveShadow = true; this.adegan.add(m); this.basah.push(m);
     // Sungai dan selokan: tanggul beton dengan air di tengah
     this.airM ??= new THREE.MeshStandardMaterial({ color: '#3d5750', roughness: 0.07, metalness: 0.35, normalMap: T.plester.normalMap, normalScale: new THREE.Vector2(0.5, 0.5), side: THREE.DoubleSide }); const dalamK = (x, z) => this.data.kolam.some(p => Jogja.didalam(p, x, z)), air = this.data.air.flatMap(a => { const o = []; let k = null; for (const q of a.p) if (dalamK(...q)) { if (k) k.push(q); k = null; } else { if (!k) o.push(k = []); k.push(q); } return o.filter(p => p.length > 1).map(p => ({ p, l: a.besar ? 7 : 4.4 })); });
@@ -325,7 +336,7 @@ export class Jogja {
   }
   bangun(tambahan) {
     this.parkir = []; this.mukaU = []; this.batang = {}; this.bulat = []; this.punyaNama = new Map(); for (const t of this.namai ?? []) { const q = denahDi(this.data.bangunan, t.x, t.z); if (q && q.j !== 9) this.punyaNama.set(q.p, t); }
-    const sudah = this.poligon.length; for (const b of this.data.bangunan) this.poligon.push({ p: b.p, tinggi: 0 }); this.topeng(tambahan); this.tanah(); this.poligon.length = sudah; // denah dulu untuk topeng, lalu didaftarkan satu per satu
+    const sudah = this.poligon.length; for (const b of this.data.bangunan) this.poligon.push({ p: b.p, tinggi: 0 }); this.siapkanTrotoar(); this.topeng(tambahan); this.tanah(); this.poligon.length = sudah; // denah dulu untuk topeng, lalu didaftarkan satu per satu
     this.kaki = 0; for (const b of this.data.bangunan) this.bangunan(b); this.naik = this.bukit ? null : 0;
     // Titik usaha tanpa denah bangunan: warung tenda di tempat itu, menghadap jalan terdekat
     for (const t of this.namai ?? []) if (t.gaya === 'makan' && !denahDi(this.data.bangunan, t.x, t.z) && this.lapang(t.x, t.z, 3.2)) { let o = null; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; for (let d = 2; d < 40; d++) if (this.kode(t.x + Math.sin(a) * d, t.z + Math.cos(a) * d) === 1) { if (!o || d < o.d) o = { d, a }; break; } } const m = { gaya: 'makan', teks: t.teks, W: 5.4, hal: 1.5, kiri: 0, kanan: 0, x: t.x, z: t.z, r: o?.a ?? 0, H: 3, lt: 1, tl: 3.1, ht: 2.8, garis: [], sendiri: true, jalan: 0 }; this.mukaU.push(m); }

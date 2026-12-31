@@ -7,7 +7,7 @@ const kanvas = ([x0, x1, z0, z1], maks, rapat, opsi) => { const l = x1 - x0, t =
 // Titik pohon: halaman rumah, tepi sungai, dan lahan hijau. Bangunan, jalan, sawah, dan kolam dihindari.
 // Sebaran ini perkiraan, karena peta hanya mencatat sedikit pohon.
 export function titikPohon(kota, hp, bumi) {
-  if (!bumi.datar && kota.jendela) { const o = kota.jendela.flatMap(w => pohonDi(kota, hp, bumi, w)), maks = hp ? 18000 : 40000; if (o.length <= maks) return o; const k = maks / o.length; return o.filter(([x, z]) => acakDi(x, z, 31) < k); }
+  if (!bumi.datar && kota.jendela) { const o = kota.jendela.flatMap(w => pohonDi(kota, hp, bumi, w)); if (kota.jauh) { const tepi = ([x, z]) => { const d = Math.min(...kota.titik.map(([a, b]) => Math.max(Math.abs(a - x), Math.abs(b - z)))); return 1 - 0.78 * THREE.MathUtils.smoothstep(d, 650, 1650); }, p = o.filter(q => acakDi(q[0], q[1], 61) < tepi(q)); for (const [x, z, a, b] of kota.kotak) if (acakDi(x, z, 62) < 0.17 && !kota.jendela.some(w => x > w[0] && x < w[1] && z > w[2] && z < w[3])) { const s = acakDi(x, z, 63) * 6.283, d = Math.hypot(a, b) + 3; if (bumi.h(x, z) > 2) p.push([x + Math.cos(s) * d, z + Math.sin(s) * d, 7 + acakDi(x, z, 64) * 8]); } o.length = 0; for (const q of p) o.push(q); } const maks = hp ? 18000 : 40000; if (o.length <= maks) return o; const k = maks / o.length; return o.filter(([x, z]) => acakDi(x, z, 31) < k); }
   return pohonDi(kota, hp, bumi, kota.wilayah);
 }
 function pohonDi(kota, hp, bumi, W) {
