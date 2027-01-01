@@ -76,6 +76,7 @@ Titik nol koordinat ada di bagian atas skrip. Nama yang tampak seperti hunian pr
 | `candi.js`, `pantai.js` | Candi batu dari denah aslinya; payung dan perahu di pantai |
 | `alat/` | Pengolah peta (`olah_peta.py`) dan ketinggian (`olah_tanah.py`) |
 | `alat/olah_peta.py` | Mengubah berkas `.osm.pbf` menjadi isi `peta/` |
+| `alat/tambah_tempat.py` | Menambahkan tempat permintaan orang dari `alat/tambahan.json`; jalankan lagi setelah peta diolah ulang |
 | `jalur.js` | Rute, sudut pandang, gerak kamera |
 | `film.js` | Menyusun satu gambar pada detik tertentu |
 | `suasana.js`, `efek.js` | Cahaya sore dan malam hujan, kabut, pendar lampu, kabur gerak |
